@@ -1,6 +1,6 @@
-param([switch]$Uninstall)
+param([switch]$Uninstall, [string]$PoBRoot = (Join-Path $PSScriptRoot '..\.deps\PoB2'))
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $PSScriptRoot '..\.deps\PoB2\Modules'
+$root = Join-Path $PoBRoot 'Modules'
 $path = Join-Path $root 'Main.lua'
 $module = Join-Path $root 'CompassExport.lua'
 $src = [IO.File]::ReadAllText($path)
