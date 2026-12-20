@@ -1,0 +1,4358 @@
+{
+  "Druid1": {
+    "start": [
+      -1245,
+      -729
+    ],
+    "steps": [
+      {
+        "id": "placeholder2",
+        "hash": 50084,
+        "name": "Spell and Attack Damage",
+        "xy": [
+          -1528,
+          -735
+        ],
+        "parent": 0,
+        "texture": -80,
+        "major": false
+      },
+      {
+        "id": "area_attacks5_",
+        "hash": 28446,
+        "name": "Spell and Attack Damage",
+        "xy": [
+          -2074,
+          -854
+        ],
+        "parent": 1,
+        "texture": -80,
+        "major": false
+      },
+      {
+        "id": "melee2",
+        "hash": 12430,
+        "name": "Spell and Attack Damage",
+        "xy": [
+          -2231,
+          -812
+        ],
+        "parent": 2,
+        "texture": -80,
+        "major": false
+      },
+      {
+        "id": "area_attacks4",
+        "hash": 17584,
+        "name": "Spell and Attack Damage",
+        "xy": [
+          -2345,
+          -927
+        ],
+        "parent": 3,
+        "texture": -80,
+        "major": false
+      },
+      {
+        "id": "templar_druid_notable1",
+        "hash": 6898,
+        "name": "Guardian of the Wilds",
+        "xy": [
+          -2774,
+          -1071
+        ],
+        "parent": 4,
+        "texture": 456,
+        "major": true
+      },
+      {
+        "id": "life_regeneration12",
+        "hash": 30704,
+        "name": "Life Regeneration and Damage",
+        "xy": [
+          -2953,
+          -1268
+        ],
+        "parent": 5,
+        "texture": -174,
+        "major": false
+      },
+      {
+        "id": "life_regeneration11",
+        "hash": 63209,
+        "name": "Life Regeneration and Damage",
+        "xy": [
+          -3196,
+          -1408
+        ],
+        "parent": 6,
+        "texture": -174,
+        "major": false
+      },
+      {
+        "id": "criticals36",
+        "hash": 36602,
+        "name": "Skill Speed while Shapeshifted",
+        "xy": [
+          -3409,
+          -1418
+        ],
+        "parent": 7,
+        "texture": -26,
+        "major": false
+      },
+      {
+        "id": "criticals25_",
+        "hash": 18465,
+        "name": "Primal Spirit",
+        "xy": [
+          -3598,
+          -1517
+        ],
+        "parent": 8,
+        "texture": 55,
+        "major": true
+      },
+      {
+        "id": "auras1",
+        "hash": 17655,
+        "name": "Damage",
+        "xy": [
+          -3141,
+          -1814
+        ],
+        "parent": 7,
+        "texture": 59,
+        "major": false
+      },
+      {
+        "id": "auras18",
+        "hash": 64299,
+        "name": "Harbinger of Disaster",
+        "xy": [
+          -3422,
+          -1976
+        ],
+        "parent": 10,
+        "texture": 59,
+        "major": true
+      },
+      {
+        "id": "strength6",
+        "hash": 48305,
+        "name": "Attribute",
+        "xy": [
+          -3145,
+          -552
+        ],
+        "parent": 5,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength12",
+        "hash": 8406,
+        "name": "Attribute",
+        "xy": [
+          -3086,
+          -236
+        ],
+        "parent": 12,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "chill_and_freeze15",
+        "hash": 5692,
+        "name": "Chill Magnitude",
+        "xy": [
+          -3417,
+          -257
+        ],
+        "parent": 13,
+        "texture": -140,
+        "major": false
+      },
+      {
+        "id": "chill_and_freeze16",
+        "hash": 35708,
+        "name": "Chill Magnitude",
+        "xy": [
+          -3476,
+          -478
+        ],
+        "parent": 14,
+        "texture": -140,
+        "major": false
+      },
+      {
+        "id": "chill_and_freeze18",
+        "hash": 2863,
+        "name": "Perpetual Freeze",
+        "xy": [
+          -3557,
+          -338
+        ],
+        "parent": 15,
+        "texture": -140,
+        "major": true
+      },
+      {
+        "id": "strength7",
+        "hash": 37629,
+        "name": "Attribute",
+        "xy": [
+          -3704,
+          -1162
+        ],
+        "parent": 12,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shapeshifting35",
+        "hash": 41338,
+        "name": "Shapeshifting Armour applies to Elemental Damage Hits",
+        "xy": [
+          -3705,
+          -969
+        ],
+        "parent": 17,
+        "texture": -60,
+        "major": false
+      },
+      {
+        "id": "area_of_effect4",
+        "hash": 19873,
+        "name": "Area of Effect",
+        "xy": [
+          -2663,
+          -1794
+        ],
+        "parent": 10,
+        "texture": -135,
+        "major": false
+      },
+      {
+        "id": "templar_druid_notable2",
+        "hash": 28950,
+        "name": "Bastion of the Forest",
+        "xy": [
+          -2308,
+          -1863
+        ],
+        "parent": 19,
+        "texture": -12,
+        "major": true
+      },
+      {
+        "id": "strength8",
+        "hash": 55933,
+        "name": "Attribute",
+        "xy": [
+          -4014,
+          -1472
+        ],
+        "parent": 17,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence34",
+        "hash": 32194,
+        "name": "Attribute",
+        "xy": [
+          -4014,
+          -2318
+        ],
+        "parent": 21,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes31",
+        "hash": 28002,
+        "name": "Attribute",
+        "xy": [
+          -5095,
+          -2942
+        ],
+        "parent": 22,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength13",
+        "hash": 49938,
+        "name": "Attribute",
+        "xy": [
+          -5945,
+          -3433
+        ],
+        "parent": 23,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes49",
+        "hash": 30494,
+        "name": "Attribute",
+        "xy": [
+          -7344,
+          -4246
+        ],
+        "parent": 24,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence74",
+        "hash": 11741,
+        "name": "Attribute",
+        "xy": [
+          -7860,
+          -4540
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength44",
+        "hash": 39131,
+        "name": "Attribute",
+        "xy": [
+          -8681,
+          -5014
+        ],
+        "parent": 26,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence8",
+        "hash": 47931,
+        "name": "Attribute",
+        "xy": [
+          -9524,
+          -5501
+        ],
+        "parent": 27,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence72",
+        "hash": 33722,
+        "name": "Attribute",
+        "xy": [
+          -8665,
+          -6379
+        ],
+        "parent": 28,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "companions22",
+        "hash": 55635,
+        "name": "Damage and Companion Damage",
+        "xy": [
+          -8578,
+          -6102
+        ],
+        "parent": 29,
+        "texture": -43,
+        "major": false
+      },
+      {
+        "id": "companions40",
+        "hash": 52440,
+        "name": "Damage and Companion Damage",
+        "xy": [
+          -8562,
+          -5925
+        ],
+        "parent": 30,
+        "texture": -43,
+        "major": false
+      },
+      {
+        "id": "companions26",
+        "hash": 53893,
+        "name": "Damage and Companion Damage",
+        "xy": [
+          -8481,
+          -5784
+        ],
+        "parent": 31,
+        "texture": -43,
+        "major": false
+      },
+      {
+        "id": "companions35",
+        "hash": 21784,
+        "name": "Pack Encouragement",
+        "xy": [
+          -8335,
+          -5682
+        ],
+        "parent": 32,
+        "texture": -43,
+        "major": true
+      },
+      {
+        "id": "attributes52",
+        "hash": 21568,
+        "name": "Attribute",
+        "xy": [
+          -6881,
+          -4712
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence75_",
+        "hash": 11248,
+        "name": "Attribute",
+        "xy": [
+          -6473,
+          -5120
+        ],
+        "parent": 34,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes79",
+        "hash": 44872,
+        "name": "Attribute",
+        "xy": [
+          -5846,
+          -5741
+        ],
+        "parent": 35,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "companions47",
+        "hash": 4970,
+        "name": "Life and Mana Regeneration Rate",
+        "xy": [
+          -5960,
+          -5969
+        ],
+        "parent": 36,
+        "texture": 235,
+        "major": false
+      },
+      {
+        "id": "companions48",
+        "hash": 23195,
+        "name": "Life and Mana Regeneration Rate",
+        "xy": [
+          -6075,
+          -6167
+        ],
+        "parent": 37,
+        "texture": 235,
+        "major": false
+      },
+      {
+        "id": "companions50",
+        "hash": 55375,
+        "name": "Licking Wounds",
+        "xy": [
+          -6231,
+          -6125
+        ],
+        "parent": 38,
+        "texture": 235,
+        "major": true
+      },
+      {
+        "id": "attributes4",
+        "hash": 32474,
+        "name": "Attribute",
+        "xy": [
+          -9791,
+          -4500
+        ],
+        "parent": 28,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength46",
+        "hash": 29611,
+        "name": "Attribute",
+        "xy": [
+          -10134,
+          -3152
+        ],
+        "parent": 40,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "wolf1",
+        "hash": 61393,
+        "name": "Shapeshifted Damage",
+        "xy": [
+          -10449,
+          -3316
+        ],
+        "parent": 41,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf3",
+        "hash": 56368,
+        "name": "Shapeshifted Life Regeneration",
+        "xy": [
+          -10251,
+          -3313
+        ],
+        "parent": 42,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf7",
+        "hash": 36250,
+        "name": "Shapeshifted Life Regeneration",
+        "xy": [
+          -10250,
+          -3510
+        ],
+        "parent": 43,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf4",
+        "hash": 53354,
+        "name": "Shapeshifted Life Leech",
+        "xy": [
+          -10377,
+          -3711
+        ],
+        "parent": 44,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf18",
+        "hash": 20289,
+        "name": "Frozen Claw",
+        "xy": [
+          -10448,
+          -3501
+        ],
+        "parent": 45,
+        "texture": 126,
+        "major": true
+      },
+      {
+        "id": "wolf2_",
+        "hash": 43941,
+        "name": "Shapeshifted Skill Speed",
+        "xy": [
+          -10648,
+          -3316
+        ],
+        "parent": 42,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf5",
+        "hash": 48314,
+        "name": "Shapeshifted Skill Speed",
+        "xy": [
+          -10650,
+          -3510
+        ],
+        "parent": 47,
+        "texture": -62,
+        "major": false
+      },
+      {
+        "id": "wolf11",
+        "hash": 3348,
+        "name": "Spirit of the Wolf",
+        "xy": [
+          -10650,
+          -3727
+        ],
+        "parent": 48,
+        "texture": 126,
+        "major": true
+      },
+      {
+        "id": "wolf8",
+        "hash": 49214,
+        "name": "Blood of the Wolf",
+        "xy": [
+          -10249,
+          -3727
+        ],
+        "parent": 44,
+        "texture": 126,
+        "major": true
+      },
+      {
+        "id": "strength89",
+        "hash": 35426,
+        "name": "Attribute",
+        "xy": [
+          -3696,
+          1
+        ],
+        "parent": 13,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes65",
+        "hash": 48631,
+        "name": "Attribute",
+        "xy": [
+          -4290,
+          1
+        ],
+        "parent": 51,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength11",
+        "hash": 22616,
+        "name": "Attribute",
+        "xy": [
+          -5154,
+          1
+        ],
+        "parent": 52,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength2",
+        "hash": 14654,
+        "name": "Attribute",
+        "xy": [
+          -6014,
+          4
+        ],
+        "parent": 53,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shapeshifting1",
+        "hash": 6222,
+        "name": "Shapeshifted Damage",
+        "xy": [
+          -5987,
+          -404
+        ],
+        "parent": 54,
+        "texture": -60,
+        "major": false
+      },
+      {
+        "id": "shapeshifting3",
+        "hash": 57608,
+        "name": "Shapeshifted Physical Damage",
+        "xy": [
+          -6166,
+          -532
+        ],
+        "parent": 55,
+        "texture": -60,
+        "major": false
+      },
+      {
+        "id": "shapeshifting12",
+        "hash": 61703,
+        "name": "Sharpened Claw",
+        "xy": [
+          -6342,
+          -814
+        ],
+        "parent": 56,
+        "texture": 123,
+        "major": true
+      },
+      {
+        "id": "shapeshifting7",
+        "hash": 65189,
+        "name": "Shapeshifted Elemental Penetration",
+        "xy": [
+          -5895,
+          -604
+        ],
+        "parent": 55,
+        "texture": -60,
+        "major": false
+      },
+      {
+        "id": "shapeshifting11",
+        "hash": 17260,
+        "name": "Piercing Claw",
+        "xy": [
+          -5884,
+          -936
+        ],
+        "parent": 58,
+        "texture": 123,
+        "major": true
+      },
+      {
+        "id": "shapeshifting2",
+        "hash": 9037,
+        "name": "Shapeshifted Skill Speed",
+        "xy": [
+          -6094,
+          -803
+        ],
+        "parent": 57,
+        "texture": -60,
+        "major": false
+      },
+      {
+        "id": "shapeshifting5",
+        "hash": 32353,
+        "name": "Swift Claw",
+        "xy": [
+          -6138,
+          -970
+        ],
+        "parent": 60,
+        "texture": 123,
+        "major": true
+      },
+      {
+        "id": "life_regeneration10",
+        "hash": 22045,
+        "name": "Life Regeneration",
+        "xy": [
+          -3196,
+          -1128
+        ],
+        "parent": 6,
+        "texture": -174,
+        "major": false
+      },
+      {
+        "id": "life_regeneration15_",
+        "hash": 13505,
+        "name": "Resilient Soul",
+        "xy": [
+          -3115,
+          -1268
+        ],
+        "parent": 62,
+        "texture": -174,
+        "major": true
+      },
+      {
+        "id": "strength57",
+        "hash": 17468,
+        "name": "Attribute",
+        "xy": [
+          -5041,
+          424
+        ],
+        "parent": 53,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength58",
+        "hash": 53405,
+        "name": "Attribute",
+        "xy": [
+          -4731,
+          733
+        ],
+        "parent": 64,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength19",
+        "hash": 27373,
+        "name": "Attribute",
+        "xy": [
+          -4364,
+          1562
+        ],
+        "parent": 65,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength21",
+        "hash": 16725,
+        "name": "Attribute",
+        "xy": [
+          -4227,
+          2439
+        ],
+        "parent": 66,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength15",
+        "hash": 54811,
+        "name": "Attribute",
+        "xy": [
+          -5314,
+          3067
+        ],
+        "parent": 67,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes32",
+        "hash": 57703,
+        "name": "Attribute",
+        "xy": [
+          -5983,
+          3453
+        ],
+        "parent": 68,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes48",
+        "hash": 16845,
+        "name": "Attribute",
+        "xy": [
+          -6934,
+          4003
+        ],
+        "parent": 69,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes58",
+        "hash": 22975,
+        "name": "Attribute",
+        "xy": [
+          -6409,
+          4912
+        ],
+        "parent": 70,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength73",
+        "hash": 27439,
+        "name": "Attribute",
+        "xy": [
+          -6187,
+          5297
+        ],
+        "parent": 71,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes82",
+        "hash": 8600,
+        "name": "Attribute",
+        "xy": [
+          -5722,
+          6103
+        ],
+        "parent": 72,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength75",
+        "hash": 61490,
+        "name": "Attribute",
+        "xy": [
+          -5159,
+          6456
+        ],
+        "parent": 73,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "auras20",
+        "hash": 10305,
+        "name": "Attack Damage with Ally",
+        "xy": [
+          -5071,
+          6295
+        ],
+        "parent": 74,
+        "texture": -139,
+        "major": false
+      },
+      {
+        "id": "auras21",
+        "hash": 45586,
+        "name": "Ally Attack Damage",
+        "xy": [
+          -4909,
+          6295
+        ],
+        "parent": 75,
+        "texture": -139,
+        "major": false
+      },
+      {
+        "id": "auras23",
+        "hash": 14761,
+        "name": "Warlord Leader",
+        "xy": [
+          -4828,
+          6155
+        ],
+        "parent": 76,
+        "texture": -139,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gem/SkillGemLunarAssault",
+      "Metadata/Items/Gems/SkillGemWolfPounce",
+      "Metadata/Items/Gem/SkillGemWolfArcticHowl",
+      "Metadata/Items/Gem/SkillGemWolfShred"
+    ]
+  },
+  "Ranger1": {
+    "start": [
+      1275,
+      736
+    ],
+    "steps": [
+      {
+        "id": "projectiles15",
+        "hash": 56651,
+        "name": "Projectile Damage",
+        "xy": [
+          1536,
+          728
+        ],
+        "parent": 0,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "projectiles22",
+        "hash": 35234,
+        "name": "Projectile Damage",
+        "xy": [
+          1770,
+          800
+        ],
+        "parent": 1,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "attack_speed3",
+        "hash": 35660,
+        "name": "Attack Speed",
+        "xy": [
+          1971,
+          1021
+        ],
+        "parent": 2,
+        "texture": -136,
+        "major": false
+      },
+      {
+        "id": "attack_speed7",
+        "hash": 18548,
+        "name": "Attack Speed",
+        "xy": [
+          2230,
+          991
+        ],
+        "parent": 3,
+        "texture": -136,
+        "major": false
+      },
+      {
+        "id": "ranger_huntress_notable2",
+        "hash": 28992,
+        "name": "Honed Instincts",
+        "xy": [
+          2489,
+          993
+        ],
+        "parent": 4,
+        "texture": 158,
+        "major": true
+      },
+      {
+        "id": "projectiles16",
+        "hash": 22795,
+        "name": "Projectile Damage",
+        "xy": [
+          2932,
+          1159
+        ],
+        "parent": 5,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "projectiles23",
+        "hash": 42781,
+        "name": "Clean Shot",
+        "xy": [
+          3190,
+          1197
+        ],
+        "parent": 6,
+        "texture": 330,
+        "major": true
+      },
+      {
+        "id": "evasion11",
+        "hash": 13828,
+        "name": "Evasion",
+        "xy": [
+          1403,
+          958
+        ],
+        "parent": 0,
+        "texture": -164,
+        "major": false
+      },
+      {
+        "id": "dexterity25",
+        "hash": 1140,
+        "name": "Attribute",
+        "xy": [
+          1493,
+          1569
+        ],
+        "parent": 8,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity24_",
+        "hash": 15507,
+        "name": "Attribute",
+        "xy": [
+          1742,
+          1999
+        ],
+        "parent": 9,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity23_",
+        "hash": 48401,
+        "name": "Attribute",
+        "xy": [
+          1997,
+          2442
+        ],
+        "parent": 10,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity31",
+        "hash": 10909,
+        "name": "Attribute",
+        "xy": [
+          1806,
+          2782
+        ],
+        "parent": 11,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "ranged1",
+        "hash": 33053,
+        "name": "Projectile Damage",
+        "xy": [
+          2252,
+          2769
+        ],
+        "parent": 12,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "ranged2",
+        "hash": 4844,
+        "name": "Projectile Damage",
+        "xy": [
+          2443,
+          2744
+        ],
+        "parent": 13,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "ranged4",
+        "hash": 58013,
+        "name": "Projectile Damage",
+        "xy": [
+          2595,
+          2861
+        ],
+        "parent": 14,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "ranged31",
+        "hash": 50795,
+        "name": "Careful Aim",
+        "xy": [
+          2620,
+          3052
+        ],
+        "parent": 15,
+        "texture": -190,
+        "major": true
+      },
+      {
+        "id": "ranger_huntress_notable1",
+        "hash": 35987,
+        "name": "Blur",
+        "xy": [
+          2109,
+          1669
+        ],
+        "parent": 11,
+        "texture": 445,
+        "major": true
+      },
+      {
+        "id": "dexterity15",
+        "hash": 16460,
+        "name": "Attribute",
+        "xy": [
+          3082,
+          536
+        ],
+        "parent": 5,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity14",
+        "hash": 24825,
+        "name": "Attribute",
+        "xy": [
+          3371,
+          291
+        ],
+        "parent": 18,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity87",
+        "hash": 29479,
+        "name": "Attribute",
+        "xy": [
+          3866,
+          0
+        ],
+        "parent": 19,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity8",
+        "hash": 34136,
+        "name": "Attribute",
+        "xy": [
+          3291,
+          -323
+        ],
+        "parent": 20,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity3",
+        "hash": 13411,
+        "name": "Attribute",
+        "xy": [
+          3038,
+          -605
+        ],
+        "parent": 21,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shadow_monk_notable2",
+        "hash": 48198,
+        "name": "Step Like Mist",
+        "xy": [
+          2386,
+          -1225
+        ],
+        "parent": 22,
+        "texture": 281,
+        "major": true
+      },
+      {
+        "id": "cold28",
+        "hash": 40068,
+        "name": "Freeze Buildup",
+        "xy": [
+          3060,
+          -846
+        ],
+        "parent": 23,
+        "texture": -150,
+        "major": false
+      },
+      {
+        "id": "cold39__",
+        "hash": 32683,
+        "name": "Essence of the Mountain",
+        "xy": [
+          3392,
+          -904
+        ],
+        "parent": 24,
+        "texture": -39,
+        "major": true
+      },
+      {
+        "id": "dexterity22",
+        "hash": 61312,
+        "name": "Attribute",
+        "xy": [
+          2481,
+          2452
+        ],
+        "parent": 11,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity21",
+        "hash": 21280,
+        "name": "Attribute",
+        "xy": [
+          3498,
+          2467
+        ],
+        "parent": 26,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity20",
+        "hash": 28050,
+        "name": "Attribute",
+        "xy": [
+          4284,
+          2473
+        ],
+        "parent": 27,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes29",
+        "hash": 63888,
+        "name": "Attribute",
+        "xy": [
+          4955,
+          2862
+        ],
+        "parent": 28,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "quivers2",
+        "hash": 61356,
+        "name": "Quiver Effect",
+        "xy": [
+          4954,
+          2638
+        ],
+        "parent": 29,
+        "texture": -137,
+        "major": false
+      },
+      {
+        "id": "quivers3",
+        "hash": 12498,
+        "name": "Quiver Effect",
+        "xy": [
+          4954,
+          2387
+        ],
+        "parent": 30,
+        "texture": -137,
+        "major": false
+      },
+      {
+        "id": "quivers4",
+        "hash": 30341,
+        "name": "Master Fletching",
+        "xy": [
+          4954,
+          2136
+        ],
+        "parent": 31,
+        "texture": -137,
+        "major": true
+      },
+      {
+        "id": "accuracy37",
+        "hash": 9275,
+        "name": "Accuracy and Attack Speed",
+        "xy": [
+          5180,
+          2732
+        ],
+        "parent": 29,
+        "texture": -133,
+        "major": false
+      },
+      {
+        "id": "accuracy38",
+        "hash": 5704,
+        "name": "Accuracy and Attack Speed",
+        "xy": [
+          5461,
+          2732
+        ],
+        "parent": 33,
+        "texture": -133,
+        "major": false
+      },
+      {
+        "id": "accuracy39",
+        "hash": 62166,
+        "name": "Accuracy and Attack Speed",
+        "xy": [
+          5320,
+          2489
+        ],
+        "parent": 34,
+        "texture": -133,
+        "major": false
+      },
+      {
+        "id": "accuracy40",
+        "hash": 19337,
+        "name": "Precision Salvo",
+        "xy": [
+          5320,
+          2651
+        ],
+        "parent": 35,
+        "texture": -133,
+        "major": true
+      },
+      {
+        "id": "attributes66",
+        "hash": 50469,
+        "name": "Attribute",
+        "xy": [
+          4376,
+          0
+        ],
+        "parent": 20,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity39",
+        "hash": 32701,
+        "name": "Attribute",
+        "xy": [
+          4886,
+          0
+        ],
+        "parent": 37,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity40",
+        "hash": 26598,
+        "name": "Attribute",
+        "xy": [
+          5647,
+          1
+        ],
+        "parent": 38,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity42",
+        "hash": 14658,
+        "name": "Attribute",
+        "xy": [
+          7089,
+          0
+        ],
+        "parent": 39,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity41",
+        "hash": 12253,
+        "name": "Attribute",
+        "xy": [
+          7994,
+          0
+        ],
+        "parent": 40,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity59",
+        "hash": 35696,
+        "name": "Attribute",
+        "xy": [
+          7994,
+          1153
+        ],
+        "parent": 41,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "quivers7",
+        "hash": 1020,
+        "name": "Quiver Effect",
+        "xy": [
+          7842,
+          1306
+        ],
+        "parent": 42,
+        "texture": -137,
+        "major": false
+      },
+      {
+        "id": "quivers8",
+        "hash": 54631,
+        "name": "Quiver Effect",
+        "xy": [
+          7664,
+          1483
+        ],
+        "parent": 43,
+        "texture": -137,
+        "major": false
+      },
+      {
+        "id": "quivers9",
+        "hash": 30132,
+        "name": "Wrapped Quiver",
+        "xy": [
+          7487,
+          1661
+        ],
+        "parent": 44,
+        "texture": -137,
+        "major": true
+      },
+      {
+        "id": "dexterity34",
+        "hash": 35901,
+        "name": "Attribute",
+        "xy": [
+          5633,
+          3252
+        ],
+        "parent": 29,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes36",
+        "hash": 27500,
+        "name": "Attribute",
+        "xy": [
+          6729,
+          3891
+        ],
+        "parent": 46,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity12_",
+        "hash": 11825,
+        "name": "Attribute",
+        "xy": [
+          7192,
+          4153
+        ],
+        "parent": 47,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity54",
+        "hash": 54984,
+        "name": "Attribute",
+        "xy": [
+          8471,
+          4891
+        ],
+        "parent": 48,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity55",
+        "hash": 34015,
+        "name": "Attribute",
+        "xy": [
+          9528,
+          5501
+        ],
+        "parent": 49,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity52",
+        "hash": 48116,
+        "name": "Attribute",
+        "xy": [
+          9826,
+          4319
+        ],
+        "parent": 50,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "bow5",
+        "hash": 21112,
+        "name": "Bow Damage",
+        "xy": [
+          10206,
+          4421
+        ],
+        "parent": 51,
+        "texture": 70,
+        "major": false
+      },
+      {
+        "id": "bow8",
+        "hash": 328,
+        "name": "Bow Accuracy Rating",
+        "xy": [
+          11202,
+          4038
+        ],
+        "parent": 52,
+        "texture": 70,
+        "major": false
+      },
+      {
+        "id": "bow13",
+        "hash": 60764,
+        "name": "Feathered Fletching",
+        "xy": [
+          11256,
+          4218
+        ],
+        "parent": 53,
+        "texture": 70,
+        "major": true
+      },
+      {
+        "id": "dexterity58",
+        "hash": 2408,
+        "name": "Attribute",
+        "xy": [
+          7994,
+          2076
+        ],
+        "parent": 42,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "ranged10",
+        "hash": 6792,
+        "name": "Projectile Damage",
+        "xy": [
+          7597,
+          2076
+        ],
+        "parent": 55,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "ranged5",
+        "hash": 33245,
+        "name": "Projectile Damage",
+        "xy": [
+          7428,
+          2076
+        ],
+        "parent": 56,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "ranged9",
+        "hash": 31918,
+        "name": "Pierce Chance",
+        "xy": [
+          7168,
+          2253
+        ],
+        "parent": 57,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "projectiles43",
+        "hash": 60323,
+        "name": "Surpassing Projectile Chance",
+        "xy": [
+          6500,
+          2076
+        ],
+        "parent": 58,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "projectiles44",
+        "hash": 47560,
+        "name": "Multi Shot",
+        "xy": [
+          6266,
+          2076
+        ],
+        "parent": 59,
+        "texture": -190,
+        "major": true
+      },
+      {
+        "id": "evasion4",
+        "hash": 29843,
+        "name": "Evasion and Reduced Movement Penalty",
+        "xy": [
+          2485,
+          1960
+        ],
+        "parent": 17,
+        "texture": -164,
+        "major": false
+      },
+      {
+        "id": "evasion39",
+        "hash": 20831,
+        "name": "Catlike Agility",
+        "xy": [
+          2646,
+          2165
+        ],
+        "parent": 61,
+        "texture": 35,
+        "major": true
+      },
+      {
+        "id": "cold42_",
+        "hash": 10267,
+        "name": "Attack Cold Damage and Freeze Buildup",
+        "xy": [
+          8162,
+          1272
+        ],
+        "parent": 42,
+        "texture": -150,
+        "major": false
+      },
+      {
+        "id": "cold41",
+        "hash": 8456,
+        "name": "Attack Cold Damage and Freeze Buildup",
+        "xy": [
+          8505,
+          1364
+        ],
+        "parent": 63,
+        "texture": -150,
+        "major": false
+      },
+      {
+        "id": "cold43",
+        "hash": 38329,
+        "name": "Biting Frost",
+        "xy": [
+          8288,
+          1490
+        ],
+        "parent": 64,
+        "texture": -150,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gem/SkillGemIceShot",
+      "Metadata/Items/Gems/SkillGemHeraldOfIce",
+      "Metadata/Items/Gems/SkillGemLightningArrow",
+      "Metadata/Items/Gem/SkillGemLightningRod"
+    ]
+  },
+  "Shadow2": {
+    "start": [
+      1270,
+      -729
+    ],
+    "steps": [
+      {
+        "id": "attack_speed25",
+        "hash": 10364,
+        "name": "Attack Damage",
+        "xy": [
+          1394,
+          -956
+        ],
+        "parent": 0,
+        "texture": -50,
+        "major": false
+      },
+      {
+        "id": "intelligence3",
+        "hash": 55342,
+        "name": "Attribute",
+        "xy": [
+          1418,
+          -1486
+        ],
+        "parent": 1,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence4",
+        "hash": 17248,
+        "name": "Attribute",
+        "xy": [
+          1821,
+          -1865
+        ],
+        "parent": 2,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence5",
+        "hash": 53960,
+        "name": "Attribute",
+        "xy": [
+          2042,
+          -2330
+        ],
+        "parent": 3,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shadow_monk_notable1",
+        "hash": 49220,
+        "name": "Nimble Hands",
+        "xy": [
+          2248,
+          -1449
+        ],
+        "parent": 4,
+        "texture": 153,
+        "major": true
+      },
+      {
+        "id": "attack_speed46",
+        "hash": 14725,
+        "name": "Skill Speed",
+        "xy": [
+          2591,
+          -2002
+        ],
+        "parent": 5,
+        "texture": 153,
+        "major": false
+      },
+      {
+        "id": "attack_speed37",
+        "hash": 34233,
+        "name": "Careful Planning",
+        "xy": [
+          2672,
+          -2142
+        ],
+        "parent": 6,
+        "texture": 153,
+        "major": true
+      },
+      {
+        "id": "evasion_and_energy_shield26",
+        "hash": 21336,
+        "name": "Evasion and Energy Shield",
+        "xy": [
+          2779,
+          -1737
+        ],
+        "parent": 5,
+        "texture": -69,
+        "major": false
+      },
+      {
+        "id": "evasion_and_energy_shield35_",
+        "hash": 62984,
+        "name": "Mindful Awareness",
+        "xy": [
+          3076,
+          -1776
+        ],
+        "parent": 8,
+        "texture": -69,
+        "major": true
+      },
+      {
+        "id": "evasion_and_energy_shield27",
+        "hash": 15975,
+        "name": "Evasion and Energy Shield",
+        "xy": [
+          2894,
+          -1538
+        ],
+        "parent": 9,
+        "texture": -69,
+        "major": false
+      },
+      {
+        "id": "shadow_monk_notable2",
+        "hash": 48198,
+        "name": "Shadewalk",
+        "xy": [
+          2386,
+          -1225
+        ],
+        "parent": 10,
+        "texture": 281,
+        "major": true
+      },
+      {
+        "id": "intelligence9",
+        "hash": 8975,
+        "name": "Attribute",
+        "xy": [
+          2940,
+          -2768
+        ],
+        "parent": 4,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence10",
+        "hash": 61196,
+        "name": "Attribute",
+        "xy": [
+          3292,
+          -2406
+        ],
+        "parent": 12,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity6",
+        "hash": 56045,
+        "name": "Attribute",
+        "xy": [
+          3857,
+          -2227
+        ],
+        "parent": 13,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes28",
+        "hash": 11604,
+        "name": "Attribute",
+        "xy": [
+          4671,
+          -2697
+        ],
+        "parent": 14,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence7",
+        "hash": 17088,
+        "name": "Attribute",
+        "xy": [
+          5440,
+          -3141
+        ],
+        "parent": 15,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes41",
+        "hash": 16387,
+        "name": "Attribute",
+        "xy": [
+          6172,
+          -3564
+        ],
+        "parent": 16,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity44",
+        "hash": 24958,
+        "name": "Attribute",
+        "xy": [
+          6595,
+          -2831
+        ],
+        "parent": 17,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shadow_traps11_",
+        "hash": 49652,
+        "name": "Hazard Area of Effect",
+        "xy": [
+          6401,
+          -2529
+        ],
+        "parent": 18,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps7",
+        "hash": 20380,
+        "name": "Trap Cooldown Recovery Rate",
+        "xy": [
+          6164,
+          -2430
+        ],
+        "parent": 19,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps10",
+        "hash": 30643,
+        "name": "Trap Cooldown Recovery Rate",
+        "xy": [
+          6066,
+          -2194
+        ],
+        "parent": 20,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps5",
+        "hash": 53287,
+        "name": "Engineering Enigma",
+        "xy": [
+          6164,
+          -1957
+        ],
+        "parent": 21,
+        "texture": -57,
+        "major": true
+      },
+      {
+        "id": "intelligence25",
+        "hash": 51741,
+        "name": "Attribute",
+        "xy": [
+          6905,
+          -3987
+        ],
+        "parent": 17,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity9",
+        "hash": 57821,
+        "name": "Attribute",
+        "xy": [
+          8180,
+          -4728
+        ],
+        "parent": 23,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity7",
+        "hash": 31765,
+        "name": "Attribute",
+        "xy": [
+          9513,
+          -5497
+        ],
+        "parent": 24,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence67",
+        "hash": 59538,
+        "name": "Attribute",
+        "xy": [
+          8684,
+          -6348
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "trap3_",
+        "hash": 34912,
+        "name": "Trap Damage",
+        "xy": [
+          8914,
+          -6582
+        ],
+        "parent": 26,
+        "texture": -198,
+        "major": false
+      },
+      {
+        "id": "trap5",
+        "hash": 4664,
+        "name": "Surpassing Trap Rearm Chance",
+        "xy": [
+          9089,
+          -6448
+        ],
+        "parent": 27,
+        "texture": -198,
+        "major": false
+      },
+      {
+        "id": "trap6",
+        "hash": 43938,
+        "name": "Surpassing Trap Rearm Chance",
+        "xy": [
+          9294,
+          -6363
+        ],
+        "parent": 28,
+        "texture": -198,
+        "major": false
+      },
+      {
+        "id": "trap17",
+        "hash": 37688,
+        "name": "Devastating Devices",
+        "xy": [
+          9512,
+          -6334
+        ],
+        "parent": 29,
+        "texture": -198,
+        "major": true
+      },
+      {
+        "id": "trap9",
+        "hash": 34449,
+        "name": "Trap Cooldown Recovery Rate",
+        "xy": [
+          9512,
+          -6687
+        ],
+        "parent": 30,
+        "texture": -198,
+        "major": false
+      },
+      {
+        "id": "trap12",
+        "hash": 27834,
+        "name": "Trap Cooldown Recovery Rate",
+        "xy": [
+          9304,
+          -6733
+        ],
+        "parent": 31,
+        "texture": -198,
+        "major": false
+      },
+      {
+        "id": "trap13",
+        "hash": 63659,
+        "name": "Clever Construction",
+        "xy": [
+          9164,
+          -6832
+        ],
+        "parent": 32,
+        "texture": -198,
+        "major": true
+      },
+      {
+        "id": "shadow_traps13",
+        "hash": 35304,
+        "name": "Surpassing Trap Rearm Chance",
+        "xy": [
+          6167,
+          -1715
+        ],
+        "parent": 22,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps6_",
+        "hash": 29726,
+        "name": "Catalytic Trigger",
+        "xy": [
+          6166,
+          -1458
+        ],
+        "parent": 34,
+        "texture": -57,
+        "major": true
+      },
+      {
+        "id": "dexterity46",
+        "hash": 722,
+        "name": "Attribute",
+        "xy": [
+          9756,
+          -4566
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity47",
+        "hash": 15775,
+        "name": "Attribute",
+        "xy": [
+          10092,
+          -3335
+        ],
+        "parent": 36,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes11",
+        "hash": 30808,
+        "name": "Attribute",
+        "xy": [
+          10422,
+          -2123
+        ],
+        "parent": 37,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "shadow_traps23",
+        "hash": 31471,
+        "name": "Hazard Area of Effect and Trap Cooldown Recovery Rate",
+        "xy": [
+          10017,
+          -1937
+        ],
+        "parent": 38,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps16",
+        "hash": 37890,
+        "name": "Hazard Area of Effect",
+        "xy": [
+          10017,
+          -1602
+        ],
+        "parent": 39,
+        "texture": -57,
+        "major": false
+      },
+      {
+        "id": "shadow_traps4",
+        "hash": 1403,
+        "name": "Mechanical Genius",
+        "xy": [
+          9726,
+          -1435
+        ],
+        "parent": 40,
+        "texture": -57,
+        "major": true
+      },
+      {
+        "id": "dexterity48",
+        "hash": 14267,
+        "name": "Attribute",
+        "xy": [
+          10699,
+          -1058
+        ],
+        "parent": 38,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "hazards14",
+        "hash": 46431,
+        "name": "Hazard Damage",
+        "xy": [
+          11093,
+          -512
+        ],
+        "parent": 42,
+        "texture": -199,
+        "major": false
+      },
+      {
+        "id": "hazards17",
+        "hash": 2128,
+        "name": "Hazard Area",
+        "xy": [
+          11425,
+          -523
+        ],
+        "parent": 43,
+        "texture": -199,
+        "major": false
+      },
+      {
+        "id": "hazards18",
+        "hash": 65256,
+        "name": "Pefected Priming",
+        "xy": [
+          11425,
+          -198
+        ],
+        "parent": 44,
+        "texture": -199,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gems/SkillGemConcussiveTrap",
+      "Metadata/Items/Gems/SkillGemFreezingTrap",
+      "Metadata/Items/Gems/SkillGemClusterTrap",
+      "Metadata/Items/Gems/SkillGemNullTrap"
+    ]
+  },
+  "Duelist1": {
+    "start": [
+      2,
+      1470
+    ],
+    "steps": [
+      {
+        "id": "projectiles18",
+        "hash": 59915,
+        "name": "Attack Damage",
+        "xy": [
+          137,
+          1689
+        ],
+        "parent": 0,
+        "texture": -50,
+        "major": false
+      },
+      {
+        "id": "dexterity26",
+        "hash": 7741,
+        "name": "Attribute",
+        "xy": [
+          620,
+          2389
+        ],
+        "parent": 1,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity27",
+        "hash": 42500,
+        "name": "Attribute",
+        "xy": [
+          910,
+          2612
+        ],
+        "parent": 2,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity28",
+        "hash": 59881,
+        "name": "Attribute",
+        "xy": [
+          1095,
+          3009
+        ],
+        "parent": 3,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "duelist_mercenary_notable2",
+        "hash": 44605,
+        "name": "Guts and Glory",
+        "xy": [
+          436,
+          2764
+        ],
+        "parent": 4,
+        "texture": 454,
+        "major": true
+      },
+      {
+        "id": "strength43",
+        "hash": 28556,
+        "name": "Attribute",
+        "xy": [
+          1516,
+          2949
+        ],
+        "parent": 4,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "melee22",
+        "hash": 9941,
+        "name": "Melee Accuracy",
+        "xy": [
+          1345,
+          3509
+        ],
+        "parent": 6,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "melee36_",
+        "hash": 38888,
+        "name": "Unerring Impact",
+        "xy": [
+          1588,
+          3687
+        ],
+        "parent": 7,
+        "texture": -94,
+        "major": true
+      },
+      {
+        "id": "attack_speed2_",
+        "hash": 97,
+        "name": "Attack Speed",
+        "xy": [
+          2,
+          2256
+        ],
+        "parent": 1,
+        "texture": -136,
+        "major": false
+      },
+      {
+        "id": "attack_speed1",
+        "hash": 52442,
+        "name": "Attack Speed",
+        "xy": [
+          -138,
+          2337
+        ],
+        "parent": 9,
+        "texture": -136,
+        "major": false
+      },
+      {
+        "id": "armour_and_evasion3",
+        "hash": 34061,
+        "name": "Armour and Evasion",
+        "xy": [
+          -434,
+          2538
+        ],
+        "parent": 10,
+        "texture": -13,
+        "major": false
+      },
+      {
+        "id": "duelist_mercenary_notable1",
+        "hash": 56910,
+        "name": "Untouchable",
+        "xy": [
+          -414,
+          2767
+        ],
+        "parent": 11,
+        "texture": 444,
+        "major": true
+      },
+      {
+        "id": "life_regeneration24",
+        "hash": 14926,
+        "name": "Life Regeneration",
+        "xy": [
+          -139,
+          3533
+        ],
+        "parent": 12,
+        "texture": -174,
+        "major": false
+      },
+      {
+        "id": "life_regeneration17_",
+        "hash": 50609,
+        "name": "Hard to Kill",
+        "xy": [
+          -183,
+          3700
+        ],
+        "parent": 13,
+        "texture": 161,
+        "major": true
+      },
+      {
+        "id": "projectiles7",
+        "hash": 8092,
+        "name": "Melee Damage",
+        "xy": [
+          554,
+          3290
+        ],
+        "parent": 5,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "projectiles6__",
+        "hash": 59028,
+        "name": "Melee Damage",
+        "xy": [
+          636,
+          3487
+        ],
+        "parent": 15,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "projectiles28_",
+        "hash": 41210,
+        "name": "Armed to the Teeth",
+        "xy": [
+          626,
+          3700
+        ],
+        "parent": 16,
+        "texture": 439,
+        "major": true
+      },
+      {
+        "id": "armour_and_evasion27",
+        "hash": 38779,
+        "name": "Stun Threshold",
+        "xy": [
+          142,
+          2911
+        ],
+        "parent": 5,
+        "texture": -173,
+        "major": false
+      },
+      {
+        "id": "armour_and_evasion28",
+        "hash": 44836,
+        "name": "Effortless Grace",
+        "xy": [
+          2,
+          2992
+        ],
+        "parent": 18,
+        "texture": 452,
+        "major": true
+      },
+      {
+        "id": "melee21",
+        "hash": 53996,
+        "name": "Melee Damage",
+        "xy": [
+          1230,
+          3705
+        ],
+        "parent": 7,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "melee23_",
+        "hash": 17686,
+        "name": "Melee Damage ",
+        "xy": [
+          1303,
+          3883
+        ],
+        "parent": 20,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "melee24_",
+        "hash": 43575,
+        "name": "Melee Damage ",
+        "xy": [
+          1481,
+          3956
+        ],
+        "parent": 21,
+        "texture": -94,
+        "major": false
+      },
+      {
+        "id": "melee37_",
+        "hash": 41512,
+        "name": "Heavy Weaponry",
+        "xy": [
+          1658,
+          3883
+        ],
+        "parent": 22,
+        "texture": -94,
+        "major": true
+      },
+      {
+        "id": "dexterity29",
+        "hash": 54417,
+        "name": "Attribute",
+        "xy": [
+          818,
+          4041
+        ],
+        "parent": 4,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity30_",
+        "hash": 49657,
+        "name": "Attribute",
+        "xy": [
+          220,
+          4640
+        ],
+        "parent": 24,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength37",
+        "hash": 63526,
+        "name": "Attribute",
+        "xy": [
+          0,
+          5244
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes30_",
+        "hash": 48635,
+        "name": "Attribute",
+        "xy": [
+          -1,
+          6106
+        ],
+        "parent": 26,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity13",
+        "hash": 21755,
+        "name": "Attribute",
+        "xy": [
+          0,
+          7008
+        ],
+        "parent": 27,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes42",
+        "hash": 56608,
+        "name": "Attribute",
+        "xy": [
+          0,
+          8229
+        ],
+        "parent": 28,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength82",
+        "hash": 54282,
+        "name": "Attribute",
+        "xy": [
+          0,
+          9409
+        ],
+        "parent": 29,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity79",
+        "hash": 52125,
+        "name": "Attribute",
+        "xy": [
+          0,
+          10106
+        ],
+        "parent": 30,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength81",
+        "hash": 2847,
+        "name": "Attribute",
+        "xy": [
+          0,
+          10828
+        ],
+        "parent": 31,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength83",
+        "hash": 54099,
+        "name": "Attribute",
+        "xy": [
+          -1367,
+          10828
+        ],
+        "parent": 32,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes7",
+        "hash": 8493,
+        "name": "Attribute",
+        "xy": [
+          -2555,
+          10828
+        ],
+        "parent": 33,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "sword1",
+        "hash": 45824,
+        "name": "Sword Damage",
+        "xy": [
+          -2811,
+          11070
+        ],
+        "parent": 34,
+        "texture": -160,
+        "major": false
+      },
+      {
+        "id": "sword2",
+        "hash": 9762,
+        "name": "Sword Range",
+        "xy": [
+          -2971,
+          11172
+        ],
+        "parent": 35,
+        "texture": -160,
+        "major": false
+      },
+      {
+        "id": "sword3",
+        "hash": 10783,
+        "name": "Sword Range",
+        "xy": [
+          -3469,
+          12020
+        ],
+        "parent": 36,
+        "texture": -160,
+        "major": false
+      },
+      {
+        "id": "sword4",
+        "hash": 38564,
+        "name": "Sword Damage",
+        "xy": [
+          -3546,
+          12190
+        ],
+        "parent": 37,
+        "texture": -160,
+        "major": false
+      },
+      {
+        "id": "sword6",
+        "hash": 27290,
+        "name": "Heavy Blade",
+        "xy": [
+          -3777,
+          12059
+        ],
+        "parent": 38,
+        "texture": -160,
+        "major": true
+      },
+      {
+        "id": "jewel_slot1974",
+        "hash": 2491,
+        "name": "Jewel Socket",
+        "xy": [
+          -3582,
+          12378
+        ],
+        "parent": 38,
+        "texture": 0,
+        "major": false
+      },
+      {
+        "id": "sword11_",
+        "hash": 37963,
+        "name": "Sword Damage",
+        "xy": [
+          -3430,
+          12256
+        ],
+        "parent": 40,
+        "texture": -160,
+        "major": false
+      },
+      {
+        "id": "sword14",
+        "hash": 59263,
+        "name": "Ripping Blade",
+        "xy": [
+          -3193,
+          12420
+        ],
+        "parent": 41,
+        "texture": -160,
+        "major": true
+      },
+      {
+        "id": "sword18",
+        "hash": 46565,
+        "name": "Spirit of Daresso",
+        "xy": [
+          -3752,
+          12655
+        ],
+        "parent": 40,
+        "texture": -160,
+        "major": true
+      },
+      {
+        "id": "strength32",
+        "hash": 28510,
+        "name": "Attribute",
+        "xy": [
+          -1095,
+          3010
+        ],
+        "parent": 12,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength31",
+        "hash": 45969,
+        "name": "Attribute",
+        "xy": [
+          -1533,
+          3480
+        ],
+        "parent": 44,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength86",
+        "hash": 25374,
+        "name": "Attribute",
+        "xy": [
+          -1957,
+          3390
+        ],
+        "parent": 45,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength27",
+        "hash": 16168,
+        "name": "Attribute",
+        "xy": [
+          -2249,
+          3071
+        ],
+        "parent": 46,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength24_",
+        "hash": 54232,
+        "name": "Attribute",
+        "xy": [
+          -2059,
+          2454
+        ],
+        "parent": 47,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "marauder_brute_notable2",
+        "hash": 7721,
+        "name": "Relentless",
+        "xy": [
+          -2441,
+          1903
+        ],
+        "parent": 48,
+        "texture": 418,
+        "major": true
+      },
+      {
+        "id": "armour14",
+        "hash": 27726,
+        "name": "Armour",
+        "xy": [
+          -2711,
+          1726
+        ],
+        "parent": 49,
+        "texture": -161,
+        "major": false
+      },
+      {
+        "id": "armour35",
+        "hash": 32416,
+        "name": "Sturdy Metal",
+        "xy": [
+          -2991,
+          1726
+        ],
+        "parent": 50,
+        "texture": -161,
+        "major": true
+      },
+      {
+        "id": "armour5",
+        "hash": 6529,
+        "name": "Armour",
+        "xy": [
+          -2851,
+          1483
+        ],
+        "parent": 51,
+        "texture": -161,
+        "major": false
+      },
+      {
+        "id": "marauder_brute_notable1",
+        "hash": 5710,
+        "name": "Brutal",
+        "xy": [
+          -2869,
+          1161
+        ],
+        "parent": 52,
+        "texture": 457,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gem/SkillGemCyclone",
+      "Metadata/Items/Gems/SkillGemChargedSlash",
+      "Metadata/Items/Gems/SkillGemBloodiedBlade",
+      "Metadata/Items/Gems/SkillGemEngage"
+    ]
+  },
+  "Witch1": {
+    "start": [
+      0,
+      -1491
+    ],
+    "steps": [
+      {
+        "id": "spells18",
+        "hash": 4739,
+        "name": "Spell and Minion Damage",
+        "xy": [
+          -139,
+          -1695
+        ],
+        "parent": 0,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "spells15",
+        "hash": 18845,
+        "name": "Spell and Minion Damage",
+        "xy": [
+          -309,
+          -2332
+        ],
+        "parent": 1,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "spell_criticals2__",
+        "hash": 1755,
+        "name": "Spell and Minion Damage",
+        "xy": [
+          -531,
+          -2532
+        ],
+        "parent": 2,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "spell_criticals1",
+        "hash": 41965,
+        "name": "Spell and Minion Damage",
+        "xy": [
+          -489,
+          -2689
+        ],
+        "parent": 3,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "witch_sorceress_notable1",
+        "hash": 51184,
+        "name": "Raw Destruction",
+        "xy": [
+          -478,
+          -3030
+        ],
+        "parent": 4,
+        "texture": 160,
+        "major": true
+      },
+      {
+        "id": "cast_speed10",
+        "hash": 29502,
+        "name": "Cast Speed",
+        "xy": [
+          -140,
+          -3112
+        ],
+        "parent": 5,
+        "texture": -146,
+        "major": false
+      },
+      {
+        "id": "cast_speed36_",
+        "hash": 36302,
+        "name": "Practiced Signs",
+        "xy": [
+          0,
+          -3282
+        ],
+        "parent": 6,
+        "texture": -146,
+        "major": true
+      },
+      {
+        "id": "cast_speed15_",
+        "hash": 47307,
+        "name": "Cast Speed",
+        "xy": [
+          140,
+          -3112
+        ],
+        "parent": 7,
+        "texture": -146,
+        "major": false
+      },
+      {
+        "id": "witch_sorceress_notable2",
+        "hash": 2254,
+        "name": "Pure Energy",
+        "xy": [
+          487,
+          -3030
+        ],
+        "parent": 8,
+        "texture": 441,
+        "major": true
+      },
+      {
+        "id": "energy_shield_recovery24",
+        "hash": 4748,
+        "name": "Minion Life",
+        "xy": [
+          815,
+          -3752
+        ],
+        "parent": 9,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "energy_shield_recovery14",
+        "hash": 17973,
+        "name": "Living Death",
+        "xy": [
+          658,
+          -3930
+        ],
+        "parent": 10,
+        "texture": -183,
+        "major": true
+      },
+      {
+        "id": "elemental14",
+        "hash": 22314,
+        "name": "Spell and Minion Damage",
+        "xy": [
+          -478,
+          -3316
+        ],
+        "parent": 5,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "cold2",
+        "hash": 22821,
+        "name": "Minion Damage",
+        "xy": [
+          -478,
+          -3567
+        ],
+        "parent": 12,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "cold34",
+        "hash": 3823,
+        "name": "Power of the Dead",
+        "xy": [
+          -478,
+          -3834
+        ],
+        "parent": 13,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "intelligence13",
+        "hash": 47555,
+        "name": "Attribute",
+        "xy": [
+          -1097,
+          -3005
+        ],
+        "parent": 5,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence26",
+        "hash": 53697,
+        "name": "Attribute",
+        "xy": [
+          -1385,
+          -2869
+        ],
+        "parent": 15,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes2",
+        "hash": 3041,
+        "name": "Attribute",
+        "xy": [
+          -1725,
+          -3004
+        ],
+        "parent": 16,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength95",
+        "hash": 59795,
+        "name": "Attribute",
+        "xy": [
+          -1721,
+          -2655
+        ],
+        "parent": 17,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence29",
+        "hash": 10156,
+        "name": "Attribute",
+        "xy": [
+          -2039,
+          -2461
+        ],
+        "parent": 18,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence32",
+        "hash": 6744,
+        "name": "Attribute",
+        "xy": [
+          -2858,
+          -2627
+        ],
+        "parent": 19,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence33_",
+        "hash": 49357,
+        "name": "Attribute",
+        "xy": [
+          -3281,
+          -2741
+        ],
+        "parent": 20,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "minion_offence1",
+        "hash": 58651,
+        "name": "Minion Damage",
+        "xy": [
+          -3324,
+          -2386
+        ],
+        "parent": 21,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence13",
+        "hash": 5777,
+        "name": "Deadly Swarm",
+        "xy": [
+          -3113,
+          -2358
+        ],
+        "parent": 22,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "energy_shield_recovery29",
+        "hash": 22691,
+        "name": "Minion Life",
+        "xy": [
+          552,
+          -4284
+        ],
+        "parent": 11,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "intelligence17",
+        "hash": 39037,
+        "name": "Attribute",
+        "xy": [
+          487,
+          -4704
+        ],
+        "parent": 24,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence84",
+        "hash": 11672,
+        "name": "Attribute",
+        "xy": [
+          1563,
+          -4704
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence86",
+        "hash": 40783,
+        "name": "Attribute",
+        "xy": [
+          1061,
+          -5546
+        ],
+        "parent": 26,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "minion_defence20",
+        "hash": 15358,
+        "name": "Minion Life and Minion Revive Speed",
+        "xy": [
+          1928,
+          -6414
+        ],
+        "parent": 27,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_defence18",
+        "hash": 10320,
+        "name": "Minion Revive Speed",
+        "xy": [
+          1914,
+          -6651
+        ],
+        "parent": 28,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_defence13",
+        "hash": 14548,
+        "name": "Minion Revive Speed",
+        "xy": [
+          2165,
+          -6901
+        ],
+        "parent": 29,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_offence25",
+        "hash": 3443,
+        "name": "Minion Damage",
+        "xy": [
+          1798,
+          -6916
+        ],
+        "parent": 30,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence21_",
+        "hash": 55180,
+        "name": "Relentless Fallen",
+        "xy": [
+          1562,
+          -6930
+        ],
+        "parent": 31,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "intelligence27",
+        "hash": 19240,
+        "name": "Attribute",
+        "xy": [
+          -2241,
+          -4243
+        ],
+        "parent": 17,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence37",
+        "hash": 46358,
+        "name": "Attribute",
+        "xy": [
+          -2736,
+          -4704
+        ],
+        "parent": 33,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence38",
+        "hash": 30979,
+        "name": "Attribute",
+        "xy": [
+          -3110,
+          -5382
+        ],
+        "parent": 34,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence2",
+        "hash": 44733,
+        "name": "Attribute",
+        "xy": [
+          -3498,
+          -6059
+        ],
+        "parent": 35,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "minion_offence18",
+        "hash": 10742,
+        "name": "Minion Revive Speed",
+        "xy": [
+          -3971,
+          -6059
+        ],
+        "parent": 36,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence19",
+        "hash": 41991,
+        "name": "Minion Revive Speed",
+        "xy": [
+          -4094,
+          -6182
+        ],
+        "parent": 37,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_defence21",
+        "hash": 61026,
+        "name": "Crystalline Flesh",
+        "xy": [
+          -4261,
+          -6227
+        ],
+        "parent": 38,
+        "texture": -183,
+        "major": true
+      },
+      {
+        "id": "minion_offence17",
+        "hash": 8357,
+        "name": "Minion Revive Speed",
+        "xy": [
+          -3926,
+          -5892
+        ],
+        "parent": 37,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence39",
+        "hash": 38972,
+        "name": "Restless Dead",
+        "xy": [
+          -3971,
+          -5724
+        ],
+        "parent": 40,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "intelligence49",
+        "hash": 1433,
+        "name": "Attribute",
+        "xy": [
+          -4261,
+          -7334
+        ],
+        "parent": 36,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes14",
+        "hash": 31238,
+        "name": "Attribute",
+        "xy": [
+          -4644,
+          -7996
+        ],
+        "parent": 42,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes13",
+        "hash": 48552,
+        "name": "Attribute",
+        "xy": [
+          -4903,
+          -8435
+        ],
+        "parent": 43,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes83",
+        "hash": 44495,
+        "name": "Attribute",
+        "xy": [
+          -5527,
+          -9526
+        ],
+        "parent": 44,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "intelligence51",
+        "hash": 50104,
+        "name": "Attribute",
+        "xy": [
+          -4185,
+          -10002
+        ],
+        "parent": 45,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "minion_offence7",
+        "hash": 37594,
+        "name": "Minion Damage",
+        "xy": [
+          -4399,
+          -10365
+        ],
+        "parent": 46,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence9",
+        "hash": 8983,
+        "name": "Minion Damage",
+        "xy": [
+          -4284,
+          -10682
+        ],
+        "parent": 47,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_defence11__",
+        "hash": 22331,
+        "name": "Minion Resistances",
+        "xy": [
+          -4202,
+          -11017
+        ],
+        "parent": 48,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_offence11",
+        "hash": 40200,
+        "name": "Minion Damage",
+        "xy": [
+          -4284,
+          -11179
+        ],
+        "parent": 49,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence12_",
+        "hash": 61842,
+        "name": "Minion Damage",
+        "xy": [
+          -4284,
+          -11352
+        ],
+        "parent": 50,
+        "texture": -182,
+        "major": false
+      },
+      {
+        "id": "minion_offence14",
+        "hash": 33240,
+        "name": "Lord of Horrors",
+        "xy": [
+          -4342,
+          -11676
+        ],
+        "parent": 51,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "attributes53",
+        "hash": 15782,
+        "name": "Attribute",
+        "xy": [
+          -4695,
+          -6892
+        ],
+        "parent": 42,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "auras8",
+        "hash": 53675,
+        "name": "Presence Area",
+        "xy": [
+          -4695,
+          -6644
+        ],
+        "parent": 53,
+        "texture": -139,
+        "major": false
+      },
+      {
+        "id": "auras6",
+        "hash": 59498,
+        "name": "Presence Area",
+        "xy": [
+          -4614,
+          -6342
+        ],
+        "parent": 54,
+        "texture": -139,
+        "major": false
+      },
+      {
+        "id": "auras19",
+        "hash": 54814,
+        "name": "Profane Commander",
+        "xy": [
+          -4776,
+          -6342
+        ],
+        "parent": 55,
+        "texture": -139,
+        "major": true
+      },
+      {
+        "id": "minion_defence5",
+        "hash": 17378,
+        "name": "Minion Life",
+        "xy": [
+          -4429,
+          -6182
+        ],
+        "parent": 39,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_defence6",
+        "hash": 40894,
+        "name": "Minion Life",
+        "xy": [
+          -4551,
+          -6059
+        ],
+        "parent": 57,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_defence7",
+        "hash": 1218,
+        "name": "Minion Life",
+        "xy": [
+          -4596,
+          -5892
+        ],
+        "parent": 58,
+        "texture": -183,
+        "major": false
+      },
+      {
+        "id": "minion_offence40",
+        "hash": 14945,
+        "name": "Growing Swarm",
+        "xy": [
+          -4551,
+          -5724
+        ],
+        "parent": 59,
+        "texture": -182,
+        "major": true
+      },
+      {
+        "id": "energy_shield10_",
+        "hash": 14666,
+        "name": "Stun and Ailment Threshold from Energy Shield",
+        "xy": [
+          145,
+          -3752
+        ],
+        "parent": 9,
+        "texture": -66,
+        "major": false
+      },
+      {
+        "id": "energy_shield37",
+        "hash": 9642,
+        "name": "Dampening Shield",
+        "xy": [
+          303,
+          -3930
+        ],
+        "parent": 61,
+        "texture": -163,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gems/SkillGemSkeletalArsonist",
+      "Metadata/Items/Gems/SkillGemSkeletalSniper",
+      "Metadata/Items/Gems/SkillGemPainOffering",
+      "Metadata/Items/Gems/SkillGemSkeletalCleric"
+    ]
+  },
+  "Mercenary3": {
+    "start": [
+      2,
+      1470
+    ],
+    "steps": [
+      {
+        "id": "projectiles18",
+        "hash": 59915,
+        "name": "Projectile Damage",
+        "xy": [
+          137,
+          1689
+        ],
+        "parent": 0,
+        "texture": -190,
+        "major": false
+      },
+      {
+        "id": "dexterity26",
+        "hash": 7741,
+        "name": "Attribute",
+        "xy": [
+          620,
+          2389
+        ],
+        "parent": 1,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity27",
+        "hash": 42500,
+        "name": "Attribute",
+        "xy": [
+          910,
+          2612
+        ],
+        "parent": 2,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity28",
+        "hash": 59881,
+        "name": "Attribute",
+        "xy": [
+          1095,
+          3009
+        ],
+        "parent": 3,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "duelist_mercenary_notable2",
+        "hash": 44605,
+        "name": "Remorseless",
+        "xy": [
+          436,
+          2764
+        ],
+        "parent": 4,
+        "texture": 452,
+        "major": true
+      },
+      {
+        "id": "cooldowns1",
+        "hash": 57039,
+        "name": "Cooldown Recovery Rate",
+        "xy": [
+          137,
+          3533
+        ],
+        "parent": 5,
+        "texture": -73,
+        "major": false
+      },
+      {
+        "id": "cooldowns20",
+        "hash": 11037,
+        "name": "Volatile Catalyst",
+        "xy": [
+          182,
+          3700
+        ],
+        "parent": 6,
+        "texture": -1,
+        "major": true
+      },
+      {
+        "id": "armour_and_evasion2",
+        "hash": 59779,
+        "name": "Armour and Evasion",
+        "xy": [
+          -133,
+          1690
+        ],
+        "parent": 0,
+        "texture": -13,
+        "major": false
+      },
+      {
+        "id": "strength34",
+        "hash": 42350,
+        "name": "Attribute",
+        "xy": [
+          -620,
+          2390
+        ],
+        "parent": 8,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength33_",
+        "hash": 61438,
+        "name": "Attribute",
+        "xy": [
+          -910,
+          2613
+        ],
+        "parent": 9,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength32",
+        "hash": 28510,
+        "name": "Attribute",
+        "xy": [
+          -1095,
+          3010
+        ],
+        "parent": 10,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength31",
+        "hash": 45969,
+        "name": "Attribute",
+        "xy": [
+          -1533,
+          3480
+        ],
+        "parent": 11,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength86",
+        "hash": 25374,
+        "name": "Attribute",
+        "xy": [
+          -1957,
+          3390
+        ],
+        "parent": 12,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength27",
+        "hash": 16168,
+        "name": "Attribute",
+        "xy": [
+          -2249,
+          3071
+        ],
+        "parent": 13,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "area_attacks22",
+        "hash": 55478,
+        "name": "Attack Area Damage and Area",
+        "xy": [
+          -2400,
+          3261
+        ],
+        "parent": 14,
+        "texture": -11,
+        "major": false
+      },
+      {
+        "id": "area_attacks28",
+        "hash": 48006,
+        "name": "Devastation",
+        "xy": [
+          -2304,
+          3579
+        ],
+        "parent": 15,
+        "texture": -11,
+        "major": true
+      },
+      {
+        "id": "duelist_mercenary_notable1",
+        "hash": 56910,
+        "name": "Battle-hardened",
+        "xy": [
+          -414,
+          2767
+        ],
+        "parent": 11,
+        "texture": 280,
+        "major": true
+      },
+      {
+        "id": "life_regeneration24",
+        "hash": 14926,
+        "name": "Life Regeneration",
+        "xy": [
+          -139,
+          3533
+        ],
+        "parent": 17,
+        "texture": -174,
+        "major": false
+      },
+      {
+        "id": "life_regeneration17_",
+        "hash": 50609,
+        "name": "Hard to Kill",
+        "xy": [
+          -183,
+          3700
+        ],
+        "parent": 18,
+        "texture": 161,
+        "major": true
+      },
+      {
+        "id": "dexterity29",
+        "hash": 54417,
+        "name": "Attribute",
+        "xy": [
+          818,
+          4041
+        ],
+        "parent": 4,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity30_",
+        "hash": 49657,
+        "name": "Attribute",
+        "xy": [
+          220,
+          4640
+        ],
+        "parent": 20,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength37",
+        "hash": 63526,
+        "name": "Attribute",
+        "xy": [
+          0,
+          5244
+        ],
+        "parent": 21,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "crossbow27",
+        "hash": 60191,
+        "name": "Bolt Speed",
+        "xy": [
+          117,
+          5561
+        ],
+        "parent": 22,
+        "texture": -45,
+        "major": false
+      },
+      {
+        "id": "crossbow29",
+        "hash": 14602,
+        "name": "Specialised Shots",
+        "xy": [
+          337,
+          5676
+        ],
+        "parent": 23,
+        "texture": 83,
+        "major": true
+      },
+      {
+        "id": "attributes30_",
+        "hash": 48635,
+        "name": "Attribute",
+        "xy": [
+          -1,
+          6106
+        ],
+        "parent": 22,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity13",
+        "hash": 21755,
+        "name": "Attribute",
+        "xy": [
+          0,
+          7008
+        ],
+        "parent": 25,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "grenades8",
+        "hash": 52274,
+        "name": "Grenade Damage",
+        "xy": [
+          -289,
+          6788
+        ],
+        "parent": 26,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades2",
+        "hash": 21077,
+        "name": "Grenade Cooldown Recovery Rate",
+        "xy": [
+          -525,
+          6886
+        ],
+        "parent": 27,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades6",
+        "hash": 354,
+        "name": "Grenade Cooldown Recovery Rate",
+        "xy": [
+          -816,
+          6718
+        ],
+        "parent": 28,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades7",
+        "hash": 48429,
+        "name": "Grenade Cooldown Recovery Rate",
+        "xy": [
+          -816,
+          6383
+        ],
+        "parent": 29,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades10",
+        "hash": 58714,
+        "name": "Grenadier",
+        "xy": [
+          -952,
+          6304
+        ],
+        "parent": 30,
+        "texture": 152,
+        "major": true
+      },
+      {
+        "id": "attributes42",
+        "hash": 56608,
+        "name": "Attribute",
+        "xy": [
+          0,
+          8229
+        ],
+        "parent": 26,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity73",
+        "hash": 56978,
+        "name": "Attribute",
+        "xy": [
+          1080,
+          8229
+        ],
+        "parent": 32,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes46",
+        "hash": 21274,
+        "name": "Attribute",
+        "xy": [
+          1825,
+          8229
+        ],
+        "parent": 33,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "grenades16",
+        "hash": 18115,
+        "name": "Grenade Damage",
+        "xy": [
+          1826,
+          7931
+        ],
+        "parent": 34,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades17",
+        "hash": 48856,
+        "name": "Grenade Damage",
+        "xy": [
+          1801,
+          7741
+        ],
+        "parent": 35,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades18",
+        "hash": 17882,
+        "name": "Volatile Grenades",
+        "xy": [
+          1583,
+          7615
+        ],
+        "parent": 36,
+        "texture": 152,
+        "major": true
+      },
+      {
+        "id": "strength82",
+        "hash": 54282,
+        "name": "Attribute",
+        "xy": [
+          0,
+          9409
+        ],
+        "parent": 32,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity79",
+        "hash": 52125,
+        "name": "Attribute",
+        "xy": [
+          0,
+          10106
+        ],
+        "parent": 38,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "strength81",
+        "hash": 2847,
+        "name": "Attribute",
+        "xy": [
+          0,
+          10828
+        ],
+        "parent": 39,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "dexterity77",
+        "hash": 55802,
+        "name": "Attribute",
+        "xy": [
+          1169,
+          10828
+        ],
+        "parent": 40,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "crossbow1",
+        "hash": 3717,
+        "name": "Crossbow Damage",
+        "xy": [
+          1169,
+          11146
+        ],
+        "parent": 41,
+        "texture": -45,
+        "major": false
+      },
+      {
+        "id": "crossbow9",
+        "hash": 35653,
+        "name": "Grenade Damage",
+        "xy": [
+          1013,
+          11379
+        ],
+        "parent": 42,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "crossbow10",
+        "hash": 65468,
+        "name": "Repeating Explosives",
+        "xy": [
+          1367,
+          11381
+        ],
+        "parent": 43,
+        "texture": 152,
+        "major": true
+      },
+      {
+        "id": "strength83",
+        "hash": 54099,
+        "name": "Attribute",
+        "xy": [
+          -1367,
+          10828
+        ],
+        "parent": 40,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "attributes7",
+        "hash": 8493,
+        "name": "Attribute",
+        "xy": [
+          -2555,
+          10828
+        ],
+        "parent": 45,
+        "texture": -186,
+        "major": false
+      },
+      {
+        "id": "grenades19",
+        "hash": 23373,
+        "name": "Grenade Damage",
+        "xy": [
+          -2555,
+          11259
+        ],
+        "parent": 46,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades20",
+        "hash": 23428,
+        "name": "Grenade Damage",
+        "xy": [
+          -2723,
+          11550
+        ],
+        "parent": 47,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades21",
+        "hash": 47623,
+        "name": "Grenade Damage",
+        "xy": [
+          -2469,
+          11690
+        ],
+        "parent": 48,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades28",
+        "hash": 38570,
+        "name": "Demolitionist",
+        "xy": [
+          -2262,
+          11767
+        ],
+        "parent": 49,
+        "texture": 152,
+        "major": true
+      },
+      {
+        "id": "armour_and_evasion27",
+        "hash": 38779,
+        "name": "Armour and Evasion",
+        "xy": [
+          142,
+          2911
+        ],
+        "parent": 5,
+        "texture": -13,
+        "major": false
+      },
+      {
+        "id": "armour_and_evasion28",
+        "hash": 44836,
+        "name": "Feel no Pain",
+        "xy": [
+          2,
+          2992
+        ],
+        "parent": 51,
+        "texture": -13,
+        "major": true
+      },
+      {
+        "id": "grenades3",
+        "hash": 3109,
+        "name": "Grenade Area",
+        "xy": [
+          -190,
+          6551
+        ],
+        "parent": 27,
+        "texture": -74,
+        "major": false
+      },
+      {
+        "id": "grenades11",
+        "hash": 29514,
+        "name": "Cluster Bombs",
+        "xy": [
+          -289,
+          6314
+        ],
+        "parent": 53,
+        "texture": 152,
+        "major": true
+      }
+    ],
+    "skills": [
+      "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+      "Metadata/Items/Gem/SkillGemFlashGrenade",
+      "Metadata/Items/Gem/SkillGemOilGrenade",
+      "Metadata/Items/Gem/SkillGemExplosiveShot"
+    ]
+  }
+}

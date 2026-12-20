@@ -1,0 +1,5 @@
+/.deps/
+/target/
+/scratch/
+*.log
+/Compass.exe
