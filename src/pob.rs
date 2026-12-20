@@ -56,7 +56,6 @@ pub(crate) fn root() -> PathBuf {
     }
     dir.join(".deps/PoB2")
 }
-// PoB stores many rolled modifiers as a fraction of a range, even on imported gear.
 fn rolled(mut line: &str) -> Option<String> {
     let mut ranges = Vec::new();
     while let Some(tail) = line.strip_prefix('{') {
@@ -163,7 +162,6 @@ fn item(slot: usize, raw: &str) -> Result<Stats, &'static str> {
         Err(e) => return Err(e),
     };
     stat.name = title.chars().take(70).collect();
-    // Saved PoB text includes final armour but usually omits the physical DPS line.
     if let Some((_, _, min, max, aps)) = weapon
         && *aps > 0.
         && stat.v[0] == 0.
@@ -287,7 +285,7 @@ fn parse_character(xml: &str) -> Result<(Gear, String), &'static str> {
                 class
             };
             Some(format!(
-                "{}   ·   ур. {level}",
+                "{} · ур. {level}",
                 class.chars().take(24).collect::<String>()
             ))
         })
@@ -383,7 +381,7 @@ pub fn spawn(sh: Arc<Mutex<Shared>>) {
                             m.prefs.hero = Default::default();
                             m.sync_hero = Default::default();
                             m.pob_info = format!(
-                                "Загружено предметов — {}. {}",
+                                "Загружено предметов: {}. {}",
                                 gear.0.len(),
                                 m.prefs.keys().hint()
                             );
@@ -532,192 +530,239 @@ fn paste(m: &mut Model) {
             m.sim.invalidate();
             m.prefs.hero = Default::default();
             m.sync_hero = Default::default();
-            format!("Загружено предметов — {count}. Можно сравнивать находки.")
+            format!("Загружено предметов: {count}.")
         }
         Err(e) => e.to_string(),
     }
 }
+
 pub fn view(m: &Model) -> rune::El {
-    use super::ui::*;
-    use rune::el;
-    let gear = &m.prefs.gear.0;
     use super::character;
+    use super::ui::*;
+    use rune::{ScrollSpec, col, el, row};
+
+    let gear = &m.prefs.gear.0;
     let hero = &m.prefs.hero;
     let auto = !hero.name.is_empty();
     let linked = auto || !m.prefs.pob.file.is_empty();
     let busy = m.sync_hero.busy && !m.sync_hero.automatic;
-    let heading = if m.prefs.pob_hero.is_empty() {
-        "Экипировка"
+
+    let title_str = if auto {
+        hero.name.clone()
+    } else if !m.prefs.pob_hero.is_empty() {
+        m.prefs.pob_hero.clone()
     } else {
-        &m.prefs.pob_hero
+        "Мой герой".into()
     };
-    let mut e = el()
-        .size(744., 686.)
-        .fill(c(BG))
-        .child(eyebrow("МОЙ ГЕРОЙ     /     PATH OF BUILDING  2", GOLD).absolute(28., 24.))
-        .child(
-            head(heading, if auto { 27. } else { 30. })
-                .w(if auto { 240. } else { 317. })
-                .max_lines(1)
-                .absolute(28., 46.),
-        )
-        .child(
-            button(
-                if m.sync_hero.logout {
-                    "Выход…"
-                } else if busy {
-                    "Отменить"
-                } else {
-                    "Выбрать героя"
-                },
-                157.,
-                "select-hero",
-                |m| {
-                    if m.sync_hero.logout {
-                        return;
-                    }
-                    if m.sync_hero.busy {
-                        m.sync_hero.cancel = true;
-                        m.pob_info = "Отменяю импорт…".into()
-                    } else {
-                        character::request(m, true)
-                    }
-                },
-            )
-            .absolute(346., 47.),
-        )
-        .child(
-            action(
-                el().size(201., 36.)
-                    .radius(4.)
-                    .center()
-                    .fill(c(if busy { 0x382f25 } else { 0x5d462b }))
-                    .child(txt(
-                        if m.sync_hero.logout {
-                            "Завершение сеанса"
-                        } else if busy {
-                            "Импорт…"
-                        } else if auto {
-                            "Обновить героя"
-                        } else {
-                            "Войти через PoB"
-                        },
-                        14.,
-                        600.,
-                        INK,
-                    )),
-                "launch-pob",
-                |m| character::request(m, false),
-            )
-            .absolute(513., 47.),
-        );
-    if auto
-        && m.sim.snapshot.is_some()
-        && let Some(skill) = crate::simulate::skill(m)
-    {
-        e = e.child(
-            txt(format!("DPS · {skill}"), 12., 550., 0x92c9b2)
-                .w(205.)
-                .max_lines(1)
-                .absolute(293., 22.),
-        );
-    }
-    if auto && !m.checked_at.is_empty() {
-        e = e.child(label(format!("PoB проверен в {}", m.checked_at)).absolute(514., 22.));
-    }
-    if busy {
-        return character::progress(e, m);
-    }
-    if auto && !m.sync_hero.busy {
-        e = e.child(button("Выйти", 72., "hero-logout", character::logout).absolute(265., 47.));
-    }
-    let summary = if auto {
-        format!("{}   ·   Предметов — {}", hero.name, gear.len())
-    } else if linked {
-        format!(
-            "Файл PoB  ·  {}     /     Предметов — {}",
-            m.prefs.pob.file,
-            gear.len()
-        )
-    } else if gear.is_empty() {
-        "Войди через PoB, чтобы загрузить героя и сравнивать находки.".into()
-    } else {
-        format!("Локальный комплект     /     Предметов — {}", gear.len())
-    };
-    e = e.child(
-        txt(summary, 14., 600., if linked { 0x92c9b2 } else { GOLD })
-            .w(if auto { 300. } else { 477. })
-            .max_lines(1)
-            .absolute(29., 99.),
-    );
+
+    let mut meta_parts = Vec::new();
     if auto {
-        e = e
-            .child(
-                label(format!(
-                    "Умений {}   ·   Узлов {}   ·   {}",
-                    hero.skills.len(),
-                    hero.nodes.len(),
-                    if m.sync_hero.automatic {
-                        "Проверка…"
-                    } else if m.auto_login {
-                        "Нужен вход"
-                    } else if m.prefs.auto_sync {
-                        "Авто в игре"
-                    } else {
-                        "Вручную"
-                    }
-                ))
-                .absolute(29., 124.),
-            )
-            .child(
-                button(
-                    if m.sim.open {
-                        "Экипировка"
-                    } else {
-                        "Расчёт PoB"
-                    },
-                    142.,
-                    "open-calc",
-                    |m| {
-                        if m.sim.open {
-                            m.sim.open = false;
-                            m.sync_hero.details = false;
-                        } else {
-                            crate::simulate::open_panel(m);
-                        }
-                    },
-                )
-                .absolute(346., 101.),
-            )
-            .child(
-                button(
-                    if m.sync_hero.details && !m.sim.open {
-                        "Экипировка"
-                    } else {
-                        "Камни и пассивки"
-                    },
-                    201.,
-                    "hero-details",
-                    |m| {
-                        m.sync_hero.details = m.sim.open || !m.sync_hero.details;
-                        m.sim.open = false;
-                        m.sync_hero.page = 0
-                    },
-                )
-                .absolute(513., 101.),
-            );
-        if m.sim.open {
-            return crate::simulate::panel(e, m);
+        meta_parts.push(hero.display());
+        if let Some(sk) = crate::simulate::skill(m) {
+            meta_parts.push(format!("DPS: {sk}"));
         }
-        if m.sync_hero.details {
-            return character::details(e, m);
+        if !m.checked_at.is_empty() {
+            meta_parts.push(format!("обновлён в {}", m.checked_at));
         }
-    } else {
-        e = e.child(
-            label("PoB загрузит героя в фоне. При первом входе подтверди доступ в браузере.")
-                .absolute(29., 123.),
-        );
+    } else if linked {
+        meta_parts.push(format!("XML: {}", m.prefs.pob.file));
     }
+
+    let empty_state = !auto && gear.is_empty() && !busy;
+    let mut actions = row().gap(8.).items_center();
+    if auto && !busy {
+        actions = actions.child(ghost_button("Выйти", 68., "hero-logout", character::logout));
+    }
+    if auto || busy {
+        actions = actions.child(secondary_button(
+            if m.sync_hero.logout {
+                "Выход…"
+            } else if busy {
+                "Отменить"
+            } else {
+                "Сменить героя"
+            },
+            132.,
+            "select-hero",
+            |m| {
+                if m.sync_hero.logout {
+                    return;
+                }
+                if m.sync_hero.busy {
+                    m.sync_hero.cancel = true;
+                    m.pob_info = "Отменяю импорт…".into();
+                } else {
+                    character::request(m, true);
+                }
+            },
+        ));
+    }
+    if !empty_state {
+        actions = actions.child(primary_button(
+            if m.sync_hero.logout {
+                "Завершение…"
+            } else if busy {
+                "Импорт…"
+            } else if auto {
+                "Обновить"
+            } else {
+                "Войти через PoB"
+            },
+            if auto { 116. } else { 156. },
+            "launch-pob",
+            |m| character::request(m, false),
+        ));
+    }
+
+    let header = row()
+        .w_full()
+        .items_center()
+        .justify_between()
+        .child(
+            col()
+                .gap(4.)
+                .child(head(&title_str, 24.))
+                .child(if !meta_parts.is_empty() {
+                    txt(meta_parts.join(" · "), 12.5, 500., SUB)
+                } else {
+                    el().size(0., 0.)
+                }),
+        )
+        .child(actions);
+
+    let mut page = col()
+        .size(824., 700.)
+        .px(28.)
+        .py(24.)
+        .gap(16.)
+        .fill(c(CANVAS))
+        .child(header);
+
+    if busy {
+        return page.child(character::progress(m));
+    }
+
+    // Clean empty state when neither PoB hero nor local gear is loaded
+    if !auto && gear.is_empty() {
+        let empty_card = col()
+            .w_full()
+            .grow(1.)
+            .center()
+            .child(
+                col()
+                    .w(480.)
+                    .padding(28.)
+                    .gap(16.)
+                    .items_center()
+                    .radius(8.)
+                    .fill(c(SURFACE))
+                    .border(1., c(LINE))
+                    .child(txt("Персонаж не подключён", 16., 600., INK))
+                    .child(
+                        txt(
+                            "Войди через встроенный Path of Building 2. Compass загрузит вещи, камни и пассивки для точного расчёта DPS и EHP при наведении в игре.",
+                            13.,
+                            450.,
+                            SUB,
+                        )
+                        .w(420.)
+                        .wrap(),
+                    )
+                    .child(
+                        row()
+                            .gap(10.)
+                            .child(primary_button("Войти через PoB", 164., "empty-pob", |m| {
+                                character::request(m, false)
+                            }))
+                            .child(secondary_button("Выбрать героя", 136., "empty-pick", |m| {
+                                character::request(m, true)
+                            })),
+                    )
+                    .child(rule(420.))
+                    .child(
+                        row()
+                            .gap(8.)
+                            .child(ghost_button("Вставить код PoB", 132., "empty-paste", paste))
+                            .child(ghost_button("Последний XML", 120., "empty-xml", |m| {
+                                m.pob_refresh = true;
+                                m.pob_info = "Читаю последнее сохранение…".into();
+                            }))
+                            .child(ghost_button("poe.ninja ↗", 96., "empty-ninja", |_| {
+                                open("https://poe.ninja/account")
+                            })),
+                    )
+                    .child(if !m.pob_info.is_empty() {
+                        txt(&m.pob_info, 12.5, 500., GOLD).w(420.).wrap()
+                    } else {
+                        el().size(0., 0.)
+                    }),
+            );
+        return page.child(empty_card);
+    }
+
+    // Sub-tabs when hero is connected (Экипировка | Расчёт PoB | Умения)
+    if auto {
+        let tab_bar = row()
+            .w_full()
+            .h(38.)
+            .items_center()
+            .justify_between()
+            .border_sides([0., 0., 1., 0.], c(LINE))
+            .child(
+                row()
+                    .gap(20.)
+                    .child(sub_tab(
+                        "Экипировка",
+                        m.hero_tab == 0,
+                        "hero-tab-0",
+                        |m| {
+                            m.hero_tab = 0;
+                        },
+                    ))
+                    .child(sub_tab(
+                        "Расчёт PoB",
+                        m.hero_tab == 1,
+                        "hero-tab-1",
+                        |m| {
+                            m.hero_tab = 1;
+                            crate::simulate::open_panel(m);
+                        },
+                    ))
+                    .child(sub_tab(
+                        format!("Умения ({})", hero.skills.len()),
+                        m.hero_tab == 2,
+                        "hero-tab-2",
+                        |m| {
+                            m.hero_tab = 2;
+                            m.sync_hero.page = 0;
+                        },
+                    )),
+            )
+            .child(txt(
+                if m.sync_hero.automatic {
+                    "Проверка…"
+                } else if m.auto_login {
+                    "Нужен вход"
+                } else if m.prefs.auto_sync {
+                    "Автообновление вкл."
+                } else {
+                    "Автообновление выкл."
+                },
+                12.,
+                500.,
+                if m.auto_login { BAD } else { MUTED },
+            ));
+        page = page.child(tab_bar);
+
+        if m.hero_tab == 1 {
+            return page.child(crate::simulate::panel(m));
+        }
+        if m.hero_tab == 2 {
+            return page.child(character::details(m));
+        }
+    }
+
+    // Equipment grid (2 crisp aligned columns)
     let mut slots = vec![0, 9];
     for key in [10, 12] {
         if gear.contains_key(&key) || gear.contains_key(&(key + 1)) {
@@ -725,97 +770,121 @@ pub fn view(m: &Model) -> rune::El {
         }
     }
     slots.extend([2, 1, 3, 4, 5, 8, 6, 7]);
-    let row = 395. / (slots.len() / 2) as f32;
-    for (i, slot) in slots.into_iter().enumerate() {
-        let s = gear.get(&slot);
-        let title = match slot {
-            10 => "Оружие · резерв",
-            11 => "Вторая рука · резерв",
-            12 => "Оружие · резерв 2",
-            13 => "Вторая рука · резерв 2",
-            _ => LABELS[slot],
-        };
-        let name = match s {
-            Some(st) if st.name.is_empty() => "Сохранено вручную",
-            Some(st) => st.name.as_str(),
-            None if linked => "Свободно",
-            None => "Нет образца",
-        };
-        let card = el()
-            .size(337., row - 7.)
-            .radius(5.)
-            .fill(c(PANEL))
-            .child(
-                eyebrow(
-                    &title.to_uppercase(),
-                    if s.is_some() { GOLD } else { 0x87919b },
+
+    let mut grid = col()
+        .w_full()
+        .grow(1.)
+        .min_h(0.)
+        .gap(8.)
+        .scroll(ScrollSpec::default());
+
+    for pair in slots.chunks(2) {
+        let mut r = row().w_full().gap(12.);
+        for &slot in pair {
+            let s = gear.get(&slot);
+            let title = match slot {
+                10 => "Оружие · набор 2",
+                11 => "Вторая рука · набор 2",
+                12 => "Оружие · набор 3",
+                13 => "Вторая рука · набор 3",
+                _ => LABELS[slot],
+            };
+            let name = match s {
+                Some(st) if st.name.is_empty() => "Сохранено вручную",
+                Some(st) => st.name.as_str(),
+                None => "Пусто",
+            };
+            let stat_line = s.map(|st| {
+                let mut parts = Vec::new();
+                if st.v[0] >= 1. {
+                    parts.push(format!("{:.0} физ. DPS", st.v[0]));
+                }
+                if st.v[6] >= 1. {
+                    parts.push(format!("+{:.0}% бег", st.v[6]));
+                }
+                if st.v[1] >= 1. {
+                    parts.push(format!("+{:.0} жизнь", st.v[1]));
+                }
+                let res_sum: f32 = st.v[2..5].iter().sum();
+                if res_sum >= 5. {
+                    parts.push(format!("+{:.0}% стих.", res_sum));
+                }
+                parts.join(" · ")
+            });
+            let card = col()
+                .w(378.)
+                .min_h(60.)
+                .px(14.)
+                .py(10.)
+                .gap(3.)
+                .radius(6.)
+                .fill(c(SURFACE))
+                .border(1., c(LINE))
+                .child(
+                    row()
+                        .w_full()
+                        .items_center()
+                        .justify_between()
+                        .child(txt(
+                            title,
+                            11.5,
+                            600.,
+                            if s.is_some() { GOLD } else { MUTED },
+                        ))
+                        .child(txt(stat_line.unwrap_or_default(), 11.5, 500., SUB).max_lines(1)),
                 )
-                .absolute(14., row * 0.5 - 23.),
-            )
-            .child(
-                txt(name, 14., 550., if s.is_some() { INK } else { 0x8a959f })
-                    .w(309.)
-                    .max_lines(1)
-                    .absolute(14., row * 0.5 - 6.),
-            );
-        e = e.child(card.absolute(28. + (i % 2) as f32 * 350., 154. + (i / 2) as f32 * row));
+                .child(
+                    txt(name, 13.5, 550., if s.is_some() { INK } else { MUTED })
+                        .w(348.)
+                        .max_lines(1),
+                );
+            r = r.child(card);
+        }
+        grid = grid.child(r);
     }
-    e.child(
-        txt(
-            if m.pob_info.is_empty() {
-                m.prefs.keys().hint()
-            } else {
-                m.pob_info.clone()
-            },
-            13.,
-            550.,
-            GOLD,
+
+    let footer = row()
+        .w_full()
+        .items_center()
+        .justify_between()
+        .child(
+            txt(
+                if m.pob_info.is_empty() {
+                    m.prefs.keys().hint()
+                } else {
+                    m.pob_info.clone()
+                },
+                12.5,
+                500.,
+                if m.pob_info.is_empty() { SUB } else { GOLD },
+            )
+            .w(340.)
+            .max_lines(1),
         )
-        .w(685.)
-        .wrap()
-        .max_lines(2)
-        .absolute(29., 553.),
-    )
-    .child(
-        button(
-            if m.prefs.auto_sync {
-                "Автообновление  ·  вкл."
-            } else {
-                "Автообновление  ·  выкл."
-            },
-            202.,
-            "auto-hero",
-            super::auto::toggle,
-        )
-        .absolute(28., 599.),
-    )
-    .child(
-        button("Последний XML", 149., "load-pob", |m| {
-            if m.sync_hero.busy {
-                return;
-            }
-            m.pob_refresh = true;
-            m.pob_info = "Читаю последнее сохранение…".into()
-        })
-        .absolute(240., 599.),
-    )
-    .child(
-        button("poe.ninja  ↗", 123., "account", |_| {
-            open("https://poe.ninja/account")
-        })
-        .absolute(399., 599.),
-    )
-    .child(button("Вставить комплект", 182., "gear-paste", paste).absolute(532., 599.))
-    .child(
-        label(if auto {
-            m.prefs.keys().inventory()
-        } else {
-            "Для импорта из poe.ninja скопируй Copy PoB Code. Новый комплект заменит текущий."
-                .to_owned()
-        })
-        .absolute(29., 647.),
-    )
+        .child(
+            row()
+                .gap(8.)
+                .child(ghost_button("Вставить код", 108., "gear-paste", paste))
+                .child(ghost_button(
+                    "Последний XML",
+                    116.,
+                    "load-pob",
+                    |m| {
+                        if m.sync_hero.busy {
+                            return;
+                        }
+                        m.pob_refresh = true;
+                        m.pob_info = "Читаю последнее сохранение…".into();
+                    },
+                ))
+                .child(ghost_button("poe.ninja ↗", 94., "account", |_| {
+                    open("https://poe.ninja/account")
+                })),
+        );
+
+    page.child(grid).child(rule(768.)).child(footer)
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -891,7 +960,7 @@ mod tests {
             rolled("{range:0,1}Adds (3-5) to (6-9)").unwrap(),
             "Adds 3 to 9"
         );
-        let s=item(0,"Rarity: RARE\nFang\nNettle Talisman\nPrefix: {range:0}\n{fractured}{range:0}(20-24)% increased Physical Damage\nAdds 7 to 11 Physical Damage\n{range:0.5}(5-7)% increased Attack Speed").unwrap();
+        let s = item(0,"Rarity: RARE\nFang\nNettle Talisman\nPrefix: {range:0}\n{fractured}{range:0}(20-24)% increased Physical Damage\nAdds 7 to 11 Physical Damage\n{range:0.5}(5-7)% increased Attack Speed").unwrap();
         assert_eq!(s.v[7], 6.);
         assert!((s.v[0] - 39.9).abs() < 0.01, "{}", s.v[0]);
         assert!(!s.approximate);

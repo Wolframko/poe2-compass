@@ -1,12 +1,14 @@
 //! Isolated, offline PoB LuaJIT process. Only constant program text is compiled.
 //! Incoming lines are JSON arguments, never Lua source.
-use std::io::{self, BufRead, Write};
-use windows_sys::Win32::System::LibraryLoader::{
-    GetProcAddress, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
-};
-
+#[cfg(windows)]
 pub fn run() -> Result<(), String> {
+    use std::io::{self, BufRead, Write};
     use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::System::LibraryLoader::{
+        GetProcAddress, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32,
+        LoadLibraryExW,
+    };
+
     type L = *mut std::ffi::c_void;
     let base = crate::pob::root();
     std::env::set_current_dir(&base).map_err(|e| e.to_string())?;
@@ -92,4 +94,9 @@ pub fn run() -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn run() -> Result<(), String> {
+    Err("PoB engine requires Windows".into())
 }

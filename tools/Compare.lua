@@ -1,6 +1,7 @@
 -- Offline simulator. Only the PoB import and calculator APIs are used.
 local json = require "dkjson"
 local loaded = false
+local beforeCache = {}
 local slotNames = { [0]="Weapon 1","Body Armour","Helmet","Gloves","Boots","Amulet","Ring 1","Ring 2","Belt","Weapon 2" }
 local function stats(o)
     local function finite(v)
@@ -138,6 +139,14 @@ local function fullStats(override, requested)
     end
     return result
 end
+
+local function emptySockets(item)
+    local total = item.sockets and #item.sockets or 0
+    local used = item.runeModLines and #item.runeModLines or 0
+    if total > used then return total - used end
+    return 0
+end
+
 local function compare(q)
     if not loaded then
         local c=assert(q.character)
@@ -145,6 +154,7 @@ local function compare(q)
         runCallback("OnFrame")
         assert(not __mainObject__.promptMsg)
         assert(build.characterLevel==c.level)
+        beforeCache={}
         loaded=true
     end
     local idx, set
@@ -157,8 +167,18 @@ local function compare(q)
         end
     end
     if not idx or not set then return {error="skill"} end
+
+    -- Cache the baseline (equipped) calculation per (skill, weaponSet, wolves).
+    -- Cuts per-hover PoB runtime nearly in half because the hero hasn't changed.
+    local cacheKey = tostring(idx) .. ":" .. tostring(set) .. ":" .. tostring(q.wolves or "auto")
+    local before = beforeCache[cacheKey]
+    if not before then
+        before = fullStats({mainSocketGroup=idx,weaponSet=set}, q.wolves)
+        beforeCache[cacheKey] = before
+    end
+
     if q.raw=="" then
-        return {before=fullStats({mainSocketGroup=idx,weaponSet=set},q.wolves),set=set}
+        return {before=before,set=set}
     end
     local item = new("Item"):Item(q.raw)
     if not item.base then return {error="base"} end
@@ -173,15 +193,15 @@ local function compare(q)
         if old and q.slot==0 and old.type~=item.type then return nil end
         return fullStats({mainSocketGroup=idx,weaponSet=set,repSlotName=slot,repItem=slot and item or nil},q.wolves)
     end
-    local before=eval()
     local after=eval(name)
     if not after then return {error="weapon"} end
     local result={before=before,after=after,second=q.slot==6 and eval("Ring 2") or nil,set=set,base=item.baseName,count=n}
     local need=item.requirements and item.requirements.level or item.base.req and item.base.req.level or 0
     result.levelGap=math.max((tonumber(need) or 0)-build.characterLevel,0)
-    -- Separate what-if with a fresh item. Never modify the imported build or
-    -- replace the ordinary comparison if this optional scenario fails.
-    if item.base.quality==20 and (item.quality or 0)<20 and not (item.corrupted or item.mirrored or item.rarity=="UNIQUE") and q.slot~=6 then
+
+    -- Optional what-if 1: +20% Quality on non-unique, non-corrupted non-ring items.
+    local mutable = not (item.corrupted or item.mirrored or item.rarity=="UNIQUE")
+    if mutable and item.base.quality==20 and (item.quality or 0)<20 and q.slot~=6 then
         local ok,quality=pcall(function()
             local trial=new("Item"):Item(q.raw)
             trial.quality=20
@@ -190,6 +210,39 @@ local function compare(q)
         end)
         if ok then result.quality=quality end
     end
+
+    -- Optional what-if 2: Best basic Rune in an open socket (weapon phys or missing armour resist).
+    local freeSockets = emptySockets(item)
+    if mutable and freeSockets > 0 and (q.slot==0 or (q.slot>=1 and q.slot<=4)) then
+        local runeLine, runeName
+        if q.slot == 0 then
+            runeLine = "20% increased Physical Damage (rune)"
+            runeName = "Железная руна"
+        else
+            local drops = {
+                { before.fire and after.fire and (before.fire - after.fire) or 0, "+12% to Fire Resistance (rune)", "Руна огня (+12%)" },
+                { before.cold and after.cold and (before.cold - after.cold) or 0, "+12% to Cold Resistance (rune)", "Руна холода (+12%)" },
+                { before.light and after.light and (before.light - after.light) or 0, "+12% to Lightning Resistance (rune)", "Руна молнии (+12%)" },
+            }
+            table.sort(drops, function(a, b) return a[1] > b[1] end)
+            if drops[1][1] >= 4 then
+                runeLine = drops[1][2]
+                runeName = drops[1][3]
+            end
+        end
+        if runeLine then
+            local ok, runeStats = pcall(function()
+                local trial = new("Item"):Item(q.raw .. "\n" .. runeLine)
+                trial:BuildModList()
+                return fullStats({mainSocketGroup=idx,weaponSet=set,repSlotName=name,repItem=trial},q.wolves)
+            end)
+            if ok then
+                result.rune = runeStats
+                result.runeLabel = runeName
+            end
+        end
+    end
+
     return result
 end
 function compassCompare(line)

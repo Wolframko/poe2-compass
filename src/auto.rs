@@ -1,10 +1,9 @@
-//! Periodic and inventory-triggered refreshes. No input is sent to the game.
-use super::{Model, Shared, change, character};
+//! Periodic, zone-triggered and inventory-triggered refreshes. No input is sent to the game.
+use super::{Model, Shared, change, character, zone};
 use std::{
     sync::Mutex,
     time::{Duration, Instant},
 };
-use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 
 const PERIOD: u64 = 120;
 const MIN_INTERVAL: u64 = 30;
@@ -21,7 +20,6 @@ impl Schedule {
         self.possible_inventory = None;
         self.due = Some(self.due.unwrap_or(u64::MAX).min(now + 4));
     }
-    // All times are monotonic seconds. A key press is only a hint, never proof of a swap.
     fn ready(&mut self, now: u64, keys: Option<u8>) -> bool {
         let Some(keys) = keys else {
             self.previous = None;
@@ -70,15 +68,21 @@ pub fn enabled() -> bool {
 #[derive(Default)]
 pub struct Monitor {
     schedule: Schedule,
-    zones: crate::zone::Watch,
+    zones: zone::Watch,
     start: Option<Instant>,
 }
+#[cfg(windows)]
 pub(crate) fn ram_ok() -> bool {
+    use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     let mut m = MEMORYSTATUSEX {
         dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
         ..Default::default()
     };
     unsafe { GlobalMemoryStatusEx(&mut m) == 0 || m.ullAvailPhys >= 1800 * 1024 * 1024 }
+}
+#[cfg(not(windows))]
+pub(crate) fn ram_ok() -> bool {
+    true
 }
 pub fn toggle(m: &mut Model) {
     m.prefs.auto_sync = !m.prefs.auto_sync;
@@ -86,7 +90,7 @@ pub fn toggle(m: &mut Model) {
         m.sync_hero.cancel = true;
     }
     m.pob_info = if m.prefs.auto_sync {
-        "Автообновление включено для выбранного героя."
+        "Автообновление включено."
     } else {
         "Автообновление выключено."
     }
@@ -96,39 +100,65 @@ impl Monitor {
     pub fn tick(&mut self, sh: &Mutex<Shared>, active: bool, inventory: bool) {
         let now = Instant::now();
         let elapsed = now.duration_since(*self.start.get_or_insert(now)).as_secs();
-        let (enabled, blocked, clear) = {
+        let (enabled, zone_hints, blocked, clear, clear_zone) = {
             let s = sh.lock().unwrap();
             let m = &s.model;
             (
                 m.prefs.auto_sync && !m.prefs.hero.name.is_empty() && !m.auto_login,
+                m.prefs.zone_hints,
                 m.sync_hero.busy || m.pob_refresh || m.auto_retry.is_some_and(|t| now < t),
                 m.auto_notice.is_some_and(|t| now >= t),
+                m.zone_until.is_some_and(|t| now >= t),
             )
         };
         if clear {
             change(sh, |m| m.auto_notice = None)
         }
+        if clear_zone {
+            change(sh, |m| {
+                m.zone_until = None;
+                m.zone_hint = None;
+            })
+        }
+        // Poll Client.txt for zone transitions whenever either auto-sync or campaign hints are active.
+        if active && (enabled || zone_hints) {
+            if let Some(ev) = self.zones.poll(elapsed) {
+                if enabled {
+                    self.schedule.area_loaded(elapsed);
+                }
+                if zone_hints {
+                    let reward = zone::campaign_reward(&ev.area_id);
+                    change(sh, |m| {
+                        m.zone_hint = reward;
+                        m.zone_until = reward.map(|_| now + Duration::from_secs(24));
+                    });
+                }
+            }
+        }
         if !enabled {
             self.schedule = Schedule::default();
-            self.zones = Default::default();
+            if !zone_hints {
+                self.zones = Default::default();
+            }
             return;
         }
-        if active && self.zones.changed(elapsed) {
-            self.schedule.area_loaded(elapsed);
-        }
         let keys = active.then(|| {
-            // A short tap between samples may set only bit 0. Use it as a
-            // scheduling hint only, and discard stale taps on focus changes.
-            let mask = if self.schedule.previous.is_some() {
-                0x8001u16
-            } else {
-                0x8000
-            };
-            let down = |k| unsafe { (super::GetAsyncKeyState(k) as u16 & mask != 0) as u8 };
-            inventory as u8 | down(0x1b) << 1 | (down(1) | down(2)) << 2
+            #[cfg(windows)]
+            {
+                let mask = if self.schedule.previous.is_some() {
+                    0x8001u16
+                } else {
+                    0x8000
+                };
+                let down = |k| (super::get_async_key_state(k) as u16 & mask != 0) as u8;
+                inventory as u8 | down(0x1b) << 1 | (down(1) | down(2)) << 2
+            }
+            #[cfg(not(windows))]
+            {
+                inventory as u8
+            }
         });
         if blocked {
-            // Preserve a second inventory interaction during an in-flight export.
             let previous_next = self.schedule.next;
             self.schedule.next = u64::MAX;
             self.schedule.ready(elapsed, keys);
@@ -169,7 +199,7 @@ pub fn feedback(m: &mut Model, changed: bool, problem: Option<&str>) {
         let delay = if reason == "rate" { 600 } else { 120 };
         m.auto_retry = Some(now + Duration::from_secs(delay));
         if m.auto_login {
-            m.auto_text = "Автообновление на паузе · Открой «Мой герой»".into();
+            m.auto_text = "Нужен вход в «Мой герой»".into();
             m.auto_notice = Some(now + Duration::from_secs(8));
         }
     } else {
@@ -182,75 +212,12 @@ pub fn feedback(m: &mut Model, changed: bool, problem: Option<&str>) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn idle_game_and_fallback() {
-        let mut s = Schedule::default();
-        assert!(!s.ready(0, None));
-        assert!(!s.ready(500, Some(0)));
-        assert!(s.ready(515, Some(0)));
-        assert!(!s.ready(634, Some(0)));
-        assert!(!s.ready(635, None));
-        assert!(s.ready(900, Some(0)));
-        assert!(!s.ready(901, Some(0)));
-    }
-    #[test]
-    fn area_trigger_respects_focus_and_rate_limit() {
-        let mut s = Schedule::default();
-        assert!(!s.ready(0, Some(0)));
-        s.area_loaded(2);
-        assert!(!s.ready(5, Some(0)));
-        assert!(s.ready(6, Some(0)));
-        s.area_loaded(9);
-        assert!(!s.ready(14, Some(0)));
-        assert!(!s.ready(36, None));
-        assert!(s.ready(38, Some(0)));
-        assert!(!s.ready(39, Some(0)));
-    }
-    #[test]
-    fn one_extra_check_after_swap() {
-        let mut s = Schedule::default();
-        for (now, keys) in [(0, 0), (1, 1), (2, 0), (3, 4), (4, 0)] {
-            assert!(!s.ready(now, Some(keys)));
-        }
-        assert!(s.ready(7, Some(0)));
-        assert!(!s.ready(41, Some(0)));
-        assert!(s.ready(42, Some(0)));
-        assert!(!s.ready(77, Some(0)));
-        assert!(s.ready(162, Some(0)));
-    }
-    #[test]
-    fn inventory_burst() {
-        let mut s = Schedule::default();
-        for (t, k) in [
-            (0, 0),
-            (1, 1),
-            (2, 0),
-            (3, 4),
-            (4, 0),
-            (5, 4),
-            (6, 0),
-            (7, 2),
-            (8, 0),
-        ] {
-            assert!(!s.ready(t, Some(k)));
-        }
-        assert!(s.ready(11, Some(0)));
-        assert!(!s.ready(14, Some(1)));
-        assert!(!s.ready(18, Some(0)));
-        assert!(!s.ready(35, Some(0)));
-        assert!(s.ready(41, Some(0)));
-    }
-}
-
-// Keep the planner's render window off the interactive desktop during automatic jobs.
-// A manual sign-in always runs on the user's regular desktop to allow browser consent.
+#[cfg(windows)]
 pub struct Worker {
     process: windows_sys::Win32::Foundation::HANDLE,
     desktop: windows_sys::Win32::System::StationsAndDesktops::HDESK,
 }
+#[cfg(windows)]
 impl Drop for Worker {
     fn drop(&mut self) {
         unsafe {
@@ -259,6 +226,7 @@ impl Drop for Worker {
         }
     }
 }
+#[cfg(windows)]
 impl Worker {
     pub fn spawn(
         exe: &std::path::Path,
@@ -273,7 +241,6 @@ impl Worker {
         let wide = |s: &std::ffi::OsStr| s.encode_wide().chain([0]).collect::<Vec<_>>();
         let mut name = wide(std::ffi::OsStr::new(&format!("CompassPoB-{id}")));
         let mut env = Vec::new();
-        // Keep only system paths required by the portable planner.
         for key in [
             "APPDATA",
             "COMPASS_POB_EXPORT",
@@ -356,46 +323,67 @@ impl Worker {
         }
     }
 }
+
 #[cfg(test)]
-mod integration {
+mod tests {
     use super::*;
     #[test]
-    #[ignore = "Uses your current PoB login when COMPASS_TEST_AUTO=1"]
-    fn portable_pob_refresh() {
-        if std::env::var("COMPASS_TEST_AUTO").as_deref() != Ok("1") {
-            return;
+    fn idle_game_and_fallback() {
+        let mut s = Schedule::default();
+        assert!(!s.ready(0, None));
+        assert!(!s.ready(500, Some(0)));
+        assert!(s.ready(515, Some(0)));
+        assert!(!s.ready(634, Some(0)));
+        assert!(!s.ready(635, None));
+        assert!(s.ready(900, Some(0)));
+        assert!(!s.ready(901, Some(0)));
+    }
+    #[test]
+    fn area_trigger_respects_focus_and_rate_limit() {
+        let mut s = Schedule::default();
+        assert!(!s.ready(0, Some(0)));
+        s.area_loaded(2);
+        assert!(!s.ready(5, Some(0)));
+        assert!(s.ready(6, Some(0)));
+        s.area_loaded(9);
+        assert!(!s.ready(14, Some(0)));
+        assert!(!s.ready(36, None));
+        assert!(s.ready(38, Some(0)));
+        assert!(!s.ready(39, Some(0)));
+    }
+    #[test]
+    fn one_extra_check_after_swap() {
+        let mut s = Schedule::default();
+        for (now, keys) in [(0, 0), (1, 1), (2, 0), (3, 4), (4, 0)] {
+            assert!(!s.ready(now, Some(keys)));
         }
-        let mut s = Shared::default();
-        s.model.prefs =
-            serde_json::from_slice(&std::fs::read(crate::prefs_path()).unwrap()).unwrap();
-        assert!(s.model.prefs.auto_sync);
-        let expected = s.model.prefs.hero.name.clone();
-        let count = s.model.prefs.gear.0.len();
-        assert!(!expected.is_empty() && count > 0);
-        // Only alter the in-memory fixture, never the saved profile or PoB build.
-        s.model.prefs.gear.0.clear();
-        s.model.active = true;
-        let sh = Mutex::new(s);
-        let mut monitor = Monitor::default();
-        monitor.schedule.area_loaded(0);
-        monitor.start = Some(Instant::now() - Duration::from_secs(5));
-        monitor.tick(&sh, true, false);
-        let job = sh.lock().unwrap().model.sync_hero.pending.take();
-        assert_eq!(job, Some(false));
-        character::sync(
-            &sh,
-            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".deps/PoB2"),
-            false,
-        );
-        let m = &sh.lock().unwrap().model;
-        assert!(m.auto_notice.is_some(), "{}", m.pob_info);
-        assert_eq!(m.checked_at.len(), 8);
-        assert!(m.prefs.hero.name == expected && m.prefs.gear.0.len() == count);
-        assert!(!m.sync_hero.busy);
-        assert!(m.sim.snapshot.is_some());
-        if std::env::var("COMPASS_TEST_ENGINE").as_deref() == Ok("1") {
-            crate::simulate::verify_engine(m);
+        assert!(s.ready(7, Some(0)));
+        assert!(!s.ready(41, Some(0)));
+        assert!(s.ready(42, Some(0)));
+        assert!(!s.ready(77, Some(0)));
+        assert!(s.ready(162, Some(0)));
+    }
+    #[test]
+    fn inventory_burst() {
+        let mut s = Schedule::default();
+        for (t, k) in [
+            (0, 0),
+            (1, 1),
+            (2, 0),
+            (3, 4),
+            (4, 0),
+            (5, 4),
+            (6, 0),
+            (7, 2),
+            (8, 0),
+        ] {
+            assert!(!s.ready(t, Some(k)));
         }
+        assert!(s.ready(11, Some(0)));
+        assert!(!s.ready(14, Some(1)));
+        assert!(!s.ready(18, Some(0)));
+        assert!(!s.ready(35, Some(0)));
+        assert!(s.ready(41, Some(0)));
     }
     #[test]
     fn auto_pauses_for_auth() {

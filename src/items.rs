@@ -1,7 +1,15 @@
 use crate::builds::Build;
-use windows_sys::Win32::System::{DataExchange::*, Memory::*};
 
-use windows_sys::Win32::{Foundation::HWND, UI::WindowsAndMessaging::GetForegroundWindow};
+#[cfg(windows)]
+use windows_sys::Win32::{
+    Foundation::HWND,
+    System::{DataExchange::*, Memory::*},
+    UI::WindowsAndMessaging::GetForegroundWindow,
+};
+
+#[cfg(not(windows))]
+pub type HWND = *mut std::ffi::c_void;
+
 // One manual read. The candidate goes only to the local, offline PoB worker.
 pub fn read_item(m: &mut crate::Model, pin: bool) -> String {
     read_fresh(m, pin, 0, std::ptr::null_mut())
@@ -20,6 +28,7 @@ pub fn read_fresh(m: &mut crate::Model, pin: bool, sequence: u32, game: HWND) ->
         Err(e) => e.to_string(),
     }
 }
+#[cfg(windows)]
 pub fn clipboard(sequence: u32, game: HWND, limit: usize) -> Result<String, &'static str> {
     unsafe {
         if OpenClipboard(std::ptr::null_mut()) == 0 {
@@ -50,6 +59,10 @@ pub fn clipboard(sequence: u32, game: HWND, limit: usize) -> Result<String, &'st
         CloseClipboard();
         result
     }
+}
+#[cfg(not(windows))]
+pub fn clipboard(_sequence: u32, _game: HWND, _limit: usize) -> Result<String, &'static str> {
+    Err("Буфер обмена доступен только на Windows.")
 }
 
 fn physical_dps(item: &str) -> Option<f32> {
@@ -808,6 +821,7 @@ mod tests {
     }
 }
 
+#[allow(dead_code)]
 pub fn sample(m: &mut crate::Model) -> String {
     report(
         m,

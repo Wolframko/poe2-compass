@@ -4,12 +4,8 @@ use super::{Model, Shared, change, items::Gear, pob};
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
-    os::windows::process::CommandExt,
     path::{Path, PathBuf},
-    process::Command,
     sync::Mutex,
-    thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 #[derive(Default, Clone, PartialEq, Deserialize, Serialize)]
@@ -42,12 +38,20 @@ pub struct Sync {
 }
 impl Hero {
     pub fn display(&self) -> String {
-        let class = if self.class == "Druid" {
-            "Друид"
-        } else {
-            &self.class
+        let class = match self.class.as_str() {
+            "Druid" => "Друид",
+            "Huntress" => "Охотница",
+            "Ranger" => "Лучница",
+            "Witch" => "Ведьма",
+            "Warrior" => "Воин",
+            "Mercenary" => "Наёмник",
+            "Monk" => "Монах",
+            "Sorceress" => "Волшебница",
+            "Shadow" => "Бандит",
+            "Duelist" => "Дуэлянт",
+            other => other,
         };
-        format!("{}   ·   ур. {}", class, self.level)
+        format!("{class} · ур. {}", self.level)
     }
 }
 pub fn request(m: &mut Model, choose: bool) {
@@ -81,7 +85,8 @@ fn disconnect(m: &mut Model) {
     m.auto_retry = None;
     m.auto_login = false;
     m.item.clear();
-    m.pob_info = "Вы вышли из PoB. Автообновление приостановлено до входа.".into();
+    m.hero_tab = 0;
+    m.pob_info = "Вы вышли из PoB. Автообновление приостановлено.".into();
 }
 fn decode(s: &str) -> Result<(Hero, Gear), &'static str> {
     let mut hero: Hero =
@@ -110,6 +115,7 @@ impl Drop for Job {
         let _ = fs::remove_dir(&self.0);
     }
 }
+#[cfg(windows)]
 fn read(dir: &Path, file: &str) -> Option<String> {
     let path = dir.join(file);
     let meta = path.symlink_metadata().ok()?;
@@ -130,7 +136,7 @@ fn message(phase: &str) -> &'static str {
         "network" => "PoB не получил данные. Проверь подключение и доступ к персонажу.",
         "empty" => "В PoB нет доступных персонажей Path of Exile 2.",
         "rate" => "Слишком много запросов. Повтори попытку позже.",
-        "timeout" => "PoB не успел завершить вход или импорт. Попробуй снова.",
+        "timeout" => "PoB не успел завершить импорт. Попробуй снова.",
         "cancelled" => "Импорт отменён. Текущие вещи сохранены.",
         "invalid" => "PoB не смог экспортировать героя. Проверь версию модуля.",
         "saved" | "done" => "Проверяю данные персонажа…",
@@ -138,7 +144,7 @@ fn message(phase: &str) -> &'static str {
     }
 }
 
-// GLFW may call ShowWindow again after startup. Only manage the new child.
+#[cfg(windows)]
 fn hide_child(pid: u32) {
     use windows_sys::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
     unsafe extern "system" fn visit(hwnd: HWND, p: isize) -> i32 {
@@ -155,10 +161,8 @@ fn hide_child(pid: u32) {
         EnumWindows(Some(visit), pid as isize);
     }
 }
-enum Planner {
-    Manual(std::process::Child),
-    Auto(crate::auto::Worker),
-}
+
+#[cfg(windows)]
 fn run(
     sh: &Mutex<Shared>,
     base: &Path,
@@ -166,12 +170,23 @@ fn run(
     automatic: bool,
     logout: bool,
 ) -> Result<Option<(Hero, Gear, Option<std::sync::Arc<str>>)>, &'static str> {
+    use std::{
+        os::windows::process::CommandExt,
+        process::Command,
+        thread,
+        time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    };
+    enum Planner {
+        Manual(std::process::Child),
+        Auto(crate::auto::Worker),
+    }
+
     let exe = base.join("Path of Building-PoE2.exe");
     if !exe.is_file()
         || !base.join("Modules/CompassExport.lua").is_file()
         || !read(base, "Modules/Main.lua").is_some_and(|s| s.contains("COMPASS_POB_EXPORT"))
     {
-        return Err("Модуль импорта PoB 2 не установлен. См. инструкцию Compass.");
+        return Err("Модуль импорта PoB 2 не установлен. См. START.txt.");
     }
     if sh.lock().unwrap().model.sync_hero.cancel {
         return Err(message("cancelled"));
@@ -340,6 +355,31 @@ fn run(
         });
     Ok(Some((result.0, result.1, snapshot)))
 }
+
+#[cfg(not(windows))]
+fn run(
+    _sh: &Mutex<Shared>,
+    _base: &Path,
+    _choose: bool,
+    _automatic: bool,
+    _logout: bool,
+) -> Result<Option<(Hero, Gear, Option<std::sync::Arc<str>>)>, &'static str> {
+    Err("Модуль импорта PoB 2 доступен только на Windows.")
+}
+
+fn local_clock() -> String {
+    #[cfg(windows)]
+    {
+        let mut t = windows_sys::Win32::Foundation::SYSTEMTIME::default();
+        unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) };
+        format!("{:02}:{:02}", t.wHour, t.wMinute)
+    }
+    #[cfg(not(windows))]
+    {
+        "00:00".into()
+    }
+}
+
 pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
     let (automatic, logout, before) = {
         let guard = sh.lock().unwrap();
@@ -374,7 +414,7 @@ pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
                     m.prefs.dps_skill.clear();
                 }
                 let changed_snapshot = m.sim.snapshot != snapshot;
-                let reopen = m.sim.open && m.prefs.hero.name == hero.name;
+                let reopen = m.hero_tab == 1 && m.prefs.hero.name == hero.name;
                 if changed_snapshot {
                     if m.prefs.hero.name != hero.name {
                         m.sim.invalidate()
@@ -383,16 +423,16 @@ pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
                     }
                     m.sim.snapshot = snapshot;
                 }
-                let mut t = windows_sys::Win32::Foundation::SYSTEMTIME::default();
-                unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) };
-                m.checked_at = format!("{:02}:{:02}:{:02}", t.wHour, t.wMinute, t.wSecond);
+                m.checked_at = local_clock();
                 m.prefs.pob_hero = hero.display();
                 m.prefs.pob = Default::default();
                 m.prefs.pob_watch = false;
                 let different = gear != m.prefs.gear;
                 crate::auto::feedback(m, automatic && different, None);
                 m.prefs.gear = gear;
-                if !m.prefs.online && (!automatic || m.prefs.hero.nodes != hero.nodes) {
+                if m.prefs.active_guide.is_none()
+                    && (!automatic || m.prefs.hero.nodes != hero.nodes)
+                {
                     let route = m.build().route();
                     let matched = route
                         .steps
@@ -404,16 +444,16 @@ pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
                     }
                 }
                 m.prefs.hero = hero;
-                if changed_snapshot && reopen && m.tab == 7 {
+                if changed_snapshot && reopen && m.screen == crate::Screen::Hero {
                     crate::simulate::open_panel(m);
                 }
                 if !automatic || different || changed_snapshot {
                     m.item.clear();
                 }
                 m.pob_info = if automatic && !different {
-                    "PoB вернул прежний комплект. Данные могут обновиться с задержкой.".into()
+                    "Комплект не изменился.".into()
                 } else {
-                    format!("Герой обновлён. {}", m.prefs.keys().hint())
+                    format!("Герой обновлён · {}", m.prefs.keys().hint())
                 };
             }
             Err(e) => {
@@ -423,7 +463,7 @@ pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
                     .unwrap_or("network");
                 crate::auto::feedback(m, false, Some(key));
                 m.pob_info = if automatic && key == "auth" {
-                    "Нужен повторный вход. Нажми «Обновить героя».".into()
+                    "Нужен повторный вход. Нажми «Обновить».".into()
                 } else {
                     e.into()
                 };
@@ -432,115 +472,125 @@ pub fn sync(sh: &Mutex<Shared>, dir: &Path, choose: bool) {
     })
 }
 
-fn pages(mut e: rune::El, page: usize, total: usize) -> rune::El {
+pub fn progress(m: &Model) -> rune::El {
     use crate::ui::*;
-    if page > 0 {
-        e = e.child(
-            button("‹  Назад", 112., "previous-hero", |m| {
-                m.sync_hero.page = m.sync_hero.page.saturating_sub(1)
-            })
-            .absolute(28., 607.),
-        )
-    }
-    if (page + 1) * 7 < total {
-        e = e.child(
-            button("Далее  ›", 112., "next-hero", |m| {
-                m.sync_hero.page += 1
-            })
-            .absolute(602., 607.),
-        )
-    }
-    e
-}
-pub fn progress(mut e: rune::El, m: &Model) -> rune::El {
-    use crate::ui::*;
+    use rune::{ScrollSpec, col, el, row};
+
     let s = &m.sync_hero;
-    e = e.child(txt(&m.pob_info, 15., 600., GOLD).absolute(29., 113.));
+    let mut body = col().w_full().grow(1.).min_h(0.).gap(12.).child(
+        row()
+            .w_full()
+            .px(14.)
+            .py(12.)
+            .radius(6.)
+            .fill(c(SURFACE))
+            .border(1., c(ACTIVE_BORDER))
+            .child(txt(&m.pob_info, 13.5, 550., GOLD)),
+    );
+
     if s.logout {
-        return e;
+        return body;
     }
     if s.heroes.is_empty() {
-        return e.child(
-            label("Вход проходит через Path of Building. Можно оставить Compass открытым в фоне.")
-                .absolute(29., 142.),
-        );
-    }
-    for (i, h) in s.heroes.iter().enumerate().skip(s.page * 7).take(7) {
-        let t = format!(
-            "{}      ·      {}      ·      {}",
-            h.name,
-            h.display(),
-            h.league
-        );
-        e = e.child(
-            action(
-                rune::el()
-                    .size(686., 52.)
-                    .radius(5.)
-                    .fill(c(PANEL))
-                    .child(
-                        txt(t, 14., 550., INK)
-                            .w(630.)
-                            .max_lines(1)
-                            .absolute(16., 16.),
-                    )
-                    .child(txt("›", 19., 600., GOLD).absolute(656., 12.)),
-                format!("choose-{i}"),
-                move |m| m.sync_hero.selected = Some(i),
+        return body.child(
+            txt(
+                "Если PoB открыл браузер, подтверди вход на сайте Path of Exile.",
+                13.,
+                450.,
+                SUB,
             )
-            .absolute(28., 157. + (i % 7) as f32 * 61.),
+            .w(680.)
+            .wrap(),
         );
     }
-    pages(e, s.page, s.heroes.len())
+
+    let mut list = col()
+        .w_full()
+        .grow(1.)
+        .min_h(0.)
+        .gap(8.)
+        .scroll(ScrollSpec::default());
+    for (i, h) in s.heroes.iter().enumerate() {
+        let card = action(
+            row()
+                .w_full()
+                .h(52.)
+                .px(16.)
+                .items_center()
+                .justify_between()
+                .radius(6.)
+                .fill(c(SURFACE))
+                .border(1., c(LINE))
+                .child(
+                    row()
+                        .gap(12.)
+                        .items_center()
+                        .child(txt(&h.name, 14., 600., INK))
+                        .child(txt(h.display(), 13., 500., SUB)),
+                )
+                .child(
+                    row()
+                        .gap(12.)
+                        .items_center()
+                        .child(txt(&h.league, 12., 500., MUTED))
+                        .child(txt("Выбрать", 12.5, 600., GOLD)),
+                ),
+            format!("choose-{i}"),
+            move |m| m.sync_hero.selected = Some(i),
+        );
+        list = list.child(card);
+    }
+    body = body.child(list);
+    let _ = el();
+    body
 }
-pub fn details(mut e: rune::El, m: &Model) -> rune::El {
+
+pub fn details(m: &Model) -> rune::El {
     use crate::ui::*;
+    use rune::{ScrollSpec, col, row};
+
     let h = &m.prefs.hero;
-    for (i, g) in h
-        .skills
-        .iter()
-        .enumerate()
-        .skip(m.sync_hero.page * 7)
-        .take(7)
-    {
+    let mut list = col()
+        .w_full()
+        .grow(1.)
+        .min_h(0.)
+        .gap(8.)
+        .scroll(ScrollSpec::default());
+
+    for (i, g) in h.skills.iter().enumerate() {
         let selected = crate::simulate::skill(m) == Some(g.name.as_str());
-        e = e.child(
+        let supports = if g.supports.is_empty() {
+            "Без камней поддержки".to_owned()
+        } else {
+            g.supports.join(" · ")
+        };
+        let card =
             action(
-                rune::el()
-                    .size(686., 51.)
-                    .radius(5.)
-                    .fill(c(if selected { 0x233d39 } else { PANEL }))
-                    .child(
-                        txt(&g.name, 15., 600., INK)
-                            .w(215.)
-                            .max_lines(1)
-                            .absolute(14., 16.),
-                    )
-                    .child(
-                        txt(
-                            if g.supports.is_empty() {
-                                "Без поддержки".to_owned()
-                            } else {
-                                g.supports.join("  ·  ")
-                            },
-                            13.,
-                            500.,
-                            GOLD,
-                        )
-                        .w(327.)
-                        .max_lines(2)
-                        .wrap()
-                        .absolute(235., 13.),
-                    )
-                    .child(
-                        txt(
-                            if selected { "DPS  ✓" } else { "Для DPS" },
-                            13.,
-                            600.,
-                            if selected { 0x92c9b2 } else { FADE },
-                        )
-                        .absolute(592., 16.),
-                    ),
+                row()
+                    .w_full()
+                    .min_h(50.)
+                    .px(14.)
+                    .py(10.)
+                    .gap(16.)
+                    .items_center()
+                    .justify_between()
+                    .radius(6.)
+                    .fill(c(if selected { ACTIVE_BG } else { SURFACE }))
+                    .border(1., c(if selected { ACTIVE_BORDER } else { LINE }))
+                    .child(col().w(210.).gap(2.).child(
+                        txt(&g.name, 14., 600., if selected { GOLD } else { INK }).max_lines(1),
+                    ))
+                    .child(txt(supports, 12.5, 450., SUB).grow(1.).wrap().max_lines(2))
+                    .child(txt(
+                        if selected {
+                            "Для DPS ✓"
+                        } else {
+                            "Выбрать"
+                        },
+                        12.5,
+                        600.,
+                        if selected { GOOD } else { MUTED },
+                    )),
                 format!("skill-calc-{i}"),
                 move |m| {
                     if let Some(g) = m.prefs.hero.skills.get(i) {
@@ -549,35 +599,50 @@ pub fn details(mut e: rune::El, m: &Model) -> rune::El {
                         m.item.clear();
                     }
                 },
-            )
-            .absolute(28., 159. + (i % 7) as f32 * 58.),
-        );
+            );
+        list = list.child(card);
     }
-    let count = m
-        .build()
-        .route()
-        .steps
-        .iter()
-        .filter(|s| h.nodes.contains(&s.hash))
-        .count();
-    let status = if m.prefs.online {
+
+    let passive_summary = if let Some(saved) = m.active_saved_guide() {
         format!(
-            "В дереве героя {} узлов. План Mobalytics сохранён отдельно.",
-            h.nodes.len()
+            "В дереве героя {} узлов · в «{}» ({}): {} пассивок",
+            h.nodes.len(),
+            saved.title,
+            saved.current().label,
+            saved.plan().nodes()
         )
     } else {
+        let count = m
+            .build()
+            .route()
+            .steps
+            .iter()
+            .filter(|s| h.nodes.contains(&s.hash))
+            .count();
         format!(
-            "В маршруте «{}» взято узлов — {count} из {}.",
+            "По маршруту «{}» взято {} из {} узлов · всего у героя {}",
             m.build().name,
-            m.build().route().steps.len()
+            count,
+            m.build().route().steps.len(),
+            h.nodes.len()
         )
     };
-    e = e.child(txt(status, 14., 550., GOLD).absolute(29., 575.));
-    e = e.child(
-        label("Выбери умение для сравнения вещей по DPS и эффективному здоровью в PoB.")
-            .absolute(29., 652.),
-    );
-    pages(e, m.sync_hero.page, h.skills.len())
+
+    col()
+        .w_full()
+        .grow(1.)
+        .min_h(0.)
+        .gap(12.)
+        .child(list)
+        .child(rule(768.))
+        .child(
+            row()
+                .w_full()
+                .items_center()
+                .justify_between()
+                .child(txt(passive_summary, 12.5, 500., SUB))
+                .child(txt("Нажми на умение для расчёта DPS", 12., 450., MUTED)),
+        )
 }
 
 #[cfg(test)]

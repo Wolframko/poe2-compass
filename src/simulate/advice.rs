@@ -1,5 +1,4 @@
 //! Recommendation policy, separate from PoB's numerical results.
-//! No market-price estimate, assumption about available affixes or auto-sale.
 use super::{ResultSet, Task, Values};
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
@@ -38,7 +37,7 @@ fn delta(x: Option<f64>, y: Option<f64>) -> f64 {
 }
 fn deficit(b: &Values, level: u32) -> Option<String> {
     if level > 0 {
-        return Some(format!("Нужно ещё уровней — {level}"));
+        return Some(format!("Не хватает уровней: {level}"));
     }
     for (name, need, have) in [
         ("силы", b.req_str, b.str),
@@ -56,7 +55,14 @@ fn deficit(b: &Values, level: u32) -> Option<String> {
     None
 }
 
-fn evaluate(t: &Task, r: &ResultSet, a: &Values, b: &Values, quality: Option<&Values>) -> Advice {
+fn evaluate(
+    t: &Task,
+    r: &ResultSet,
+    a: &Values,
+    b: &Values,
+    quality: Option<&Values>,
+    rune: Option<(&Values, &str)>,
+) -> Advice {
     let raw = t.raw.to_lowercase();
     let protected =
         raw.contains("rarity: unique") || raw.contains("corrupted") || raw.contains("mirrored");
@@ -180,6 +186,12 @@ fn evaluate(t: &Task, r: &ResultSet, a: &Values, b: &Values, quality: Option<&Va
         if t.slot == 4 && !raw.contains("movement speed") {
             return "Ищи сапоги со скоростью бега".into();
         }
+        if let Some((rv, label)) = rune {
+            let dp = pct(b.total, rv.total);
+            if dp >= 1.5 {
+                return format!("{label} в свободное гнездо даст ещё {dp:+.1}% DPS");
+            }
+        }
         if let Some(q) = quality {
             let dp = pct(b.total, q.total);
             let eh = b.ehp.zip(q.ehp).map_or(0., |(x, y)| pct(x, y));
@@ -207,7 +219,7 @@ fn evaluate(t: &Task, r: &ResultSet, a: &Values, b: &Values, quality: Option<&Va
             return format!("Ищи сопротивление {name} (сейчас {v:.0}%)");
         }
         if !raw.contains("maximum life") {
-            return "Следующая цель — максимум здоровья".into();
+            return "Следующая цель: максимум здоровья".into();
         }
         "Не трать валюту без явного прироста".into()
     };
@@ -219,10 +231,26 @@ fn evaluate(t: &Task, r: &ResultSet, a: &Values, b: &Values, quality: Option<&Va
         };
         return make(Grade::Better, title, fix.unwrap_or_else(improve));
     }
-    // Apply the same safeguards to the upgraded item. Never upgrade it recursively.
+    // Check if inserting a basic rune into an open socket makes this item a clear upgrade.
+    if !protected
+        && let Some((rv, label)) = rune
+        && evaluate(t, r, a, rv, None, None).good()
+    {
+        let rd = pct(a.total, rv.total);
+        let re = a.ehp.zip(rv.ehp).map_or(0., |(x, y)| pct(x, y));
+        let detail = if rd >= 2. && rd - d >= 0.5 {
+            format!("{label} → DPS {rd:+.1}% к надетому")
+        } else if re >= 2. {
+            format!("{label} → EHP {re:+.1}% к надетому")
+        } else {
+            format!("{label} закрывает потерю сопротивлений")
+        };
+        return make(Grade::Trade, "Оставь под руну", detail);
+    }
+    // Check if +20% quality reverses a slight downgrade.
     if !protected
         && let Some(q) = quality
-        && evaluate(t, r, a, q, None).good()
+        && evaluate(t, r, a, q, None, None).good()
     {
         let qd = pct(a.total, q.total);
         let qe = a.ehp.zip(q.ehp).map_or(0., |(x, y)| pct(x, y));
@@ -263,11 +291,12 @@ fn evaluate(t: &Task, r: &ResultSet, a: &Values, b: &Values, quality: Option<&Va
 }
 pub(super) fn pick(t: &Task, r: &ResultSet, selected: Option<bool>) -> Option<Advice> {
     let a = r.before.as_ref()?;
-    let first = evaluate(t, r, a, r.after.as_ref()?, r.quality.as_ref());
+    let rune = r.rune.as_ref().zip(r.rune_label.as_deref());
+    let first = evaluate(t, r, a, r.after.as_ref()?, r.quality.as_ref(), rune);
     let Some(c) = &r.second else {
         return Some(first);
     };
-    let second = evaluate(t, r, a, c, None);
+    let second = evaluate(t, r, a, c, None, None);
     let both_worse = first.grade == Grade::Worse && second.grade == Grade::Worse;
     let prefer_second = selected.unwrap_or_else(|| {
         second.grade > first.grade || (first.grade == second.grade && second.score > first.score)
@@ -320,6 +349,8 @@ mod tests {
             second: None,
             set: Some(2),
             quality: None,
+            rune: None,
+            rune_label: None,
             level_gap: 0,
             error: None,
         };
@@ -338,6 +369,20 @@ mod tests {
                 .tip
                 .contains("другой слот")
         );
+    }
+    #[test]
+    fn rune_what_if_can_fix_resist_drop() {
+        let (t, mut r) = fixture();
+        r.after.as_mut().unwrap().total = 112.;
+        r.after.as_mut().unwrap().cold = Some(18.);
+        assert_eq!(pick(&t, &r, None).unwrap().title, "Пока не меняй");
+        let mut with_rune = r.after.clone().unwrap();
+        with_rune.cold = Some(30.);
+        r.rune = Some(with_rune);
+        r.rune_label = Some("Руна холода (+12%)".into());
+        let advice = pick(&t, &r, None).unwrap();
+        assert_eq!(advice.title, "Оставь под руну");
+        assert!(advice.tip.contains("Руна холода"));
     }
     #[test]
     fn quality_can_reverse_a_downgrade() {

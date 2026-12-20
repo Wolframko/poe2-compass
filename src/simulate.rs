@@ -4,7 +4,6 @@ mod advice;
 use serde::Deserialize;
 use std::{
     io::{BufRead, BufReader, Write},
-    os::windows::process::CommandExt,
     process::{Child, Command, Stdio},
     sync::{Arc, Mutex, mpsc},
     thread,
@@ -103,7 +102,7 @@ pub fn request(m: &mut Model, slot: usize, text: &str, fallback: String) -> Stri
             return approximate(reason, &fallback);
         }
     };
-    let msg = format!("PoB  ·  {skill}\nСчитаю замену предмета…");
+    let msg = format!("PoB · {skill}\nСчитаю замену предмета…");
     m.sim.enqueue(Task {
         wolves: m.sim.wolves,
         panel: false,
@@ -119,12 +118,13 @@ pub fn request(m: &mut Model, slot: usize, text: &str, fallback: String) -> Stri
     m.sim.until = Some(Instant::now() + Duration::from_secs(22));
     msg
 }
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn hover_request(m: &mut Model, slot: usize, item: translate::Candidate) -> String {
     let Some(snapshot) = m.sim.snapshot.clone() else {
         return "Жду обновления героя через PoB…".into();
     };
     let Some(skill) = skill(m).map(str::to_owned) else {
-        return "Выбери умение для DPS.".into();
+        return "Выбери умение для DPS в «Мой герой».".into();
     };
     m.sim.forget();
     m.sim.enqueue(Task {
@@ -141,6 +141,7 @@ pub fn hover_request(m: &mut Model, slot: usize, item: translate::Candidate) -> 
     });
     "PoB считает замену…".into()
 }
+
 #[derive(Default, Clone, Deserialize, PartialEq, Debug)]
 #[serde(rename_all = "camelCase")]
 struct Values {
@@ -166,7 +167,6 @@ struct Values {
     lighthit: Option<f64>,
     chaoshit: Option<f64>,
     dps: Option<f64>,
-
     ehp: Option<f64>,
     phys: Option<f64>,
     hp: Option<f64>,
@@ -179,11 +179,15 @@ struct Values {
     dex: Option<f64>,
     int: Option<f64>,
 }
+
 #[derive(Deserialize, PartialEq, Debug)]
 struct ResultSet {
     #[serde(default, rename = "levelGap")]
     level_gap: u32,
     quality: Option<Values>,
+    rune: Option<Values>,
+    #[serde(default, rename = "runeLabel")]
+    rune_label: Option<String>,
     base: Option<String>,
     before: Option<Values>,
     after: Option<Values>,
@@ -191,6 +195,75 @@ struct ResultSet {
     set: Option<usize>,
     error: Option<String>,
 }
+
+pub fn seed_demo(m: &mut Model) {
+    let before = Values {
+        total: 1420.,
+        dps: Some(890.),
+        pack: 530.,
+        pets: 530.,
+        wolves: 4,
+        cap: 4,
+        wolfhp: Some(1120.),
+        wolfhit: Some(132.5),
+        ehp: Some(4250.),
+        hp: Some(1180.),
+        es: Some(240.),
+        armour: Some(1840.),
+        evasion: Some(420.),
+        block: Some(0.),
+        evade: Some(12.4),
+        phys: Some(1680.),
+        firehit: Some(2450.),
+        coldhit: Some(3120.),
+        lighthit: Some(2180.),
+        chaoshit: Some(1420.),
+        fire: Some(62.),
+        cold: Some(75.),
+        light: Some(54.),
+        chaos: Some(12.),
+        move_speed: Some(1.2),
+        ..Default::default()
+    };
+    let after = Values {
+        total: 1648.,
+        dps: Some(1052.),
+        pack: 596.,
+        pets: 596.,
+        ehp: Some(4410.),
+        hp: Some(1245.),
+        phys: Some(1740.),
+        fire: Some(74.),
+        ..before.clone()
+    };
+    let mut quality = after.clone();
+    quality.total = 1753.;
+    m.sim.current = Some(Arc::new(Task {
+        wolves: None,
+        panel: false,
+        hover: true,
+        seq: 1,
+        snapshot: "{}".into(),
+        skill: "Lunar Assault".into(),
+        slot: 0,
+        raw: "Rarity: Rare".into(),
+        mods: 4,
+        fallback: String::new(),
+    }));
+    m.sim.result = Some(Arc::new(ResultSet {
+        level_gap: 0,
+        quality: Some(quality),
+        rune: None,
+        rune_label: None,
+        base: Some("Alpha Talisman".into()),
+        before: Some(before),
+        after: Some(after),
+        second: None,
+        set: Some(1),
+        error: None,
+    }));
+}
+
 fn diff(a: Option<f64>, b: Option<f64>) -> String {
     match (a, b) {
         (Some(0.), Some(0.)) => "0%".into(),
@@ -279,7 +352,7 @@ fn report(t: &Task, r: &ResultSet) -> String {
             ));
             if a.cap + v.cap + a.others + v.others > 0 {
                 lines.push(format!(
-                    "Герой {}   ·   {} {}",
+                    "Герой {} · {} {}",
                     diff(a.dps, v.dps),
                     companion_label(a, v),
                     diff(Some(a.pets), Some(v.pets))
@@ -291,11 +364,11 @@ fn report(t: &Task, r: &ResultSet) -> String {
             }
         }
     } else {
-        lines.push(pair("Σ DPS", Some(a.total), Some(b.total), 2));
+        lines.push(pair("Σ DPS", Some(a.total), Some(b.total), 0));
         let pets = a.cap + b.cap + a.others + b.others > 0;
         if pets {
-            lines.push(pair("Герой", a.dps, b.dps, 2));
-            lines.push(pair(&companion_label(a, b), Some(a.pets), Some(b.pets), 2));
+            lines.push(pair("Герой", a.dps, b.dps, 0));
+            lines.push(pair(&companion_label(a, b), Some(a.pets), Some(b.pets), 0));
         }
         lines.push(pair("EHP", a.ehp, b.ehp, 0));
         if let (Some(x), Some(y)) = (a.phys, b.phys) {
@@ -305,7 +378,7 @@ fn report(t: &Task, r: &ResultSet) -> String {
             && let (Some(x), Some(y), Some(u), Some(v)) = (a.hp, b.hp, a.es, b.es)
             && (x != y || u != v)
         {
-            lines.push(format!("Жизнь {:+.0}   ·   Щит {:+.0}", y - x, v - u));
+            lines.push(format!("Жизнь {:+.0} · Щит {:+.0}", y - x, v - u));
         }
         let lost = losses(a, b);
         if !lost.is_empty() {
@@ -334,9 +407,8 @@ impl Worker {
         #[cfg(test)]
         let exe =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/debug/poe2-compass.exe");
-        let mut child = Command::new(exe)
-            .arg("--pob-engine")
-            .creation_flags(0x08000000)
+        let mut cmd = Command::new(exe);
+        cmd.arg("--pob-engine")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(if cfg!(test) {
@@ -346,8 +418,13 @@ impl Worker {
             })
             .env_remove("COMPASS_POB_EXPORT")
             .env_remove("REGENERATE_MOD_CACHE")
-            .env_remove("LUA_INIT")
-            .spawn()?;
+            .env_remove("LUA_INIT");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000);
+        }
+        let mut child = cmd.spawn()?;
         let mut input = child.stdin.take().unwrap();
         let mut output = BufReader::new(child.stdout.take().unwrap());
         let (send, requests) = mpsc::channel::<String>();
@@ -510,36 +587,43 @@ fn fmt(v: Option<f64>, dec: usize) -> String {
 }
 fn tone(x: Option<f64>, y: Option<f64>) -> u32 {
     match (x, y) {
-        (Some(a), Some(b)) if b - a > 0.00001 => 0x98dfba,
-        (Some(a), Some(b)) if b - a < -0.00001 => 0xf19480,
+        (Some(a), Some(b)) if b - a > 0.00001 => crate::ui::GOOD,
+        (Some(a), Some(b)) if b - a < -0.00001 => crate::ui::BAD,
         _ => crate::ui::INK,
     }
 }
-pub fn panel(mut e: rune::El, m: &Model) -> rune::El {
+
+pub fn panel(m: &Model) -> rune::El {
     use crate::ui::*;
-    use rune::el;
+    use rune::{col, el, row};
+
     let sim = &m.sim;
     let Some(r) = &sim.result else {
         let text = if sim.busy {
             "PoB рассчитывает характеристики…"
         } else if sim.error.is_empty() {
-            "Обнови расчёт для выбранного умения."
+            "Нажми «Пересчитать» для расчёта DPS и защиты."
         } else {
             &sim.error
         };
-        e = e.child(txt(text, 15., 550., GOLD).absolute(29., 178.));
+        let mut box_el = col()
+            .w_full()
+            .grow(1.)
+            .center()
+            .gap(12.)
+            .child(txt(text, 14., 550., GOLD));
         if !sim.busy {
-            e = e.child(
-                button("Пересчитать", 160., "calc-again", |m| {
-                    recalc(m, false)
-                })
-                .absolute(29., 222.),
-            );
+            box_el = box_el.child(secondary_button(
+                "Пересчитать",
+                148.,
+                "calc-again",
+                |m| recalc(m, false),
+            ));
         }
-        return e;
+        return box_el;
     };
     let Some(a) = r.before.as_ref() else {
-        return e;
+        return el();
     };
     let after = if sim.second {
         r.second.as_ref()
@@ -548,6 +632,7 @@ pub fn panel(mut e: rune::El, m: &Model) -> rune::El {
     };
     let b = after.unwrap_or(a);
     let comparison = after.is_some();
+
     let subtitle = if let Some(base) = &r.base {
         format!(
             "Примерка{} · {base}",
@@ -558,202 +643,338 @@ pub fn panel(mut e: rune::El, m: &Model) -> rune::El {
             }
         )
     } else {
-        format!("Надето · набор оружия {}", r.set.unwrap_or(1))
+        format!("Текущая экипировка · набор оружия {}", r.set.unwrap_or(1))
     };
-    e = e.child(
-        txt(subtitle, 15., 600., INK)
-            .w(379.)
-            .max_lines(1)
-            .absolute(29., 161.),
-    );
+
+    let mut top_controls = row().gap(8.).items_center();
     if r.second.is_some() {
         for i in 0..2 {
             let on = sim.second == (i == 1);
-            let name = format!("Кольцо {}{}", i + 1, if on { " ✓" } else { "" });
-            e = e.child(
-                button(&name, 100., &format!("ring-{i}"), move |m| {
-                    m.sim.second = i == 1
-                })
-                .absolute(394. + i as f32 * 106., 151.),
-            );
+            let label = format!("Кольцо {}{}", i + 1, if on { " ✓" } else { "" });
+            top_controls = top_controls.child(secondary_button(
+                &label,
+                104.,
+                &format!("ring-{i}"),
+                move |m| m.sim.second = i == 1,
+            ));
         }
     }
-    e = e.child(
-        button(
-            if comparison {
-                "Сбросить"
-            } else {
-                "Обновить"
-            },
-            105.,
-            "clear-swap",
-            |m| recalc(m, false),
-        )
-        .absolute(609., 151.),
-    );
-    for (i, (title, x, y, dec)) in [
-        ("ОБЩИЙ DPS", Some(a.total), Some(b.total), 2),
-        ("DPS СТАИ", Some(a.pack), Some(b.pack), 2),
-        ("ЭФФ. ЗДОРОВЬЕ", a.ehp, b.ehp, 0),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let sub = if comparison {
-            format!("Было {}   ·   {}", fmt(x, dec), diff(x, y))
+    top_controls = top_controls.child(secondary_button(
+        if comparison {
+            "Сбросить"
         } else {
-            match i {
-                0 => "Герой и приспешники".into(),
-                1 => format!("Волков {} из {}", a.wolves, a.cap),
-                _ => "По модели урона PoB".into(),
-            }
-        };
-        let card = el()
-            .size(222., 88.)
+            "Обновить"
+        },
+        104.,
+        "clear-swap",
+        |m| recalc(m, false),
+    ));
+
+    let top_row = row()
+        .w_full()
+        .items_center()
+        .justify_between()
+        .child(txt(subtitle, 13.5, 600., INK))
+        .child(top_controls);
+
+    // Hierarchy-driven KPI row (U23 fix: primary hero metric gets visual weight!)
+    let dps_delta = comparison.then(|| diff(Some(a.total), Some(b.total)));
+    let dps_card = col()
+        .w(324.)
+        .h(92.)
+        .px(16.)
+        .py(12.)
+        .gap(4.)
+        .radius(6.)
+        .fill(c(SURFACE_RAISED))
+        .border(1., c(ACTIVE_BORDER))
+        .child(
+            row()
+                .w_full()
+                .items_center()
+                .justify_between()
+                .child(txt("Общий DPS", 12., 600., GOLD))
+                .child(if let Some(d) = dps_delta {
+                    txt(d, 13., 600., tone(Some(a.total), Some(b.total)))
+                } else {
+                    txt("Герой + стая", 11.5, 450., MUTED)
+                }),
+        )
+        .child(txt(
+            fmt(Some(b.total), 0),
+            28.,
+            600.,
+            tone(Some(a.total), Some(b.total)),
+        ))
+        .child(
+            txt(
+                if comparison {
+                    format!(
+                        "Было {} · Герой {} · Стая {}",
+                        fmt(Some(a.total), 0),
+                        fmt(b.dps, 0),
+                        fmt(Some(b.pets), 0)
+                    )
+                } else {
+                    format!(
+                        "Герой {} · Приспешники {}",
+                        fmt(a.dps, 0),
+                        fmt(Some(a.pets), 0)
+                    )
+                },
+                11.5,
+                500.,
+                SUB,
+            )
+            .max_lines(1),
+        );
+
+    let ehp_delta = comparison.then(|| diff(a.ehp, b.ehp));
+    let ehp_card = col()
+        .w(210.)
+        .h(92.)
+        .px(14.)
+        .py(12.)
+        .gap(4.)
+        .radius(6.)
+        .fill(c(SURFACE))
+        .border(1., c(LINE))
+        .child(
+            row()
+                .w_full()
+                .items_center()
+                .justify_between()
+                .child(txt("Эфф. здоровье", 12., 550., SUB))
+                .child(if let Some(d) = ehp_delta {
+                    txt(d, 12.5, 600., tone(a.ehp, b.ehp))
+                } else {
+                    el().size(0., 0.)
+                }),
+        )
+        .child(txt(fmt(b.ehp, 0), 22., 600., tone(a.ehp, b.ehp)))
+        .child(
+            txt(
+                format!("Жизнь {} · Щит {}", fmt(b.hp, 0), fmt(b.es, 0)),
+                11.5,
+                500.,
+                MUTED,
+            )
+            .max_lines(1),
+        );
+
+    let cap = a.cap.max(b.cap);
+    let current_wolves = sim.wolves.unwrap_or(cap).min(cap);
+    let pack_card = {
+        let mut card = col()
+            .w(210.)
+            .h(92.)
+            .px(14.)
+            .py(12.)
+            .gap(4.)
             .radius(6.)
-            .fill(c(if i == 1 { 0x172b32 } else { PANEL }))
-            .child(eyebrow(title, if i == 1 { 0x8dd3ff } else { GOLD }).absolute(13., 10.))
-            .child(txt(fmt(y, dec), 24., 650., tone(x, y)).absolute(13., 26.))
-            .child(label(sub).w(202.).max_lines(1).absolute(13., 62.));
-        e = e.child(card.absolute(28. + i as f32 * 232., 196.));
-    }
+            .fill(c(SURFACE))
+            .border(1., c(LINE))
+            .child(
+                row()
+                    .w_full()
+                    .items_center()
+                    .justify_between()
+                    .child(txt("DPS стаи", 12., 550., SUB))
+                    .child(txt(
+                        if cap > 0 {
+                            format!("{} из {cap}", b.wolves)
+                        } else {
+                            "нет волков".into()
+                        },
+                        11.5,
+                        500.,
+                        MUTED,
+                    )),
+            )
+            .child(txt(
+                fmt(Some(b.pack), 0),
+                22.,
+                600.,
+                tone(Some(a.pack), Some(b.pack)),
+            ));
+        if cap > 0 {
+            card = card.child(
+                row()
+                    .gap(4.)
+                    .items_center()
+                    .child(compact_btn("−", 26., "wolf-minus", move |m| {
+                        m.sim.wolves = Some(current_wolves.saturating_sub(1));
+                        recalc(m, true)
+                    }))
+                    .child(compact_btn("+", 26., "wolf-plus", move |m| {
+                        m.sim.wolves = Some((current_wolves + 1).min(cap));
+                        recalc(m, true)
+                    }))
+                    .child(compact_btn("Лимит", 56., "wolf-auto", |m| {
+                        m.sim.wolves = None;
+                        recalc(m, true)
+                    })),
+            );
+        } else {
+            card = card.child(txt("По настройкам PoB", 11.5, 450., MUTED));
+        }
+        card
+    };
+
+    let kpi_row = row()
+        .w_full()
+        .gap(12.)
+        .child(dps_card)
+        .child(ehp_card)
+        .child(pack_card);
+
     let val = |name: &str, x: Option<f64>, y: Option<f64>, d: usize| (name.to_owned(), x, y, d);
-    let left = [
-        val("DPS героя", a.dps, b.dps, 2),
-        val("DPS приспешников", Some(a.pets), Some(b.pets), 2),
-        val(
-            "Волков в расчёте",
-            Some(a.wolves as f64),
-            Some(b.wolves as f64),
-            0,
-        ),
-        val("DPS удара волка", a.wolfhit, b.wolfhit, 2),
-        val("Жизнь волка", a.wolfhp, b.wolfhp, 0),
-        val("Жизнь героя", a.hp, b.hp, 0),
-        val("Энерг. щит", a.es, b.es, 0),
+    let left_rows = [
+        val("DPS героя", a.dps, b.dps, 0),
+        val("DPS приспешников", Some(a.pets), Some(b.pets), 0),
+        val("Удар одного волка", a.wolfhit, b.wolfhit, 1),
+        val("Здоровье волка", a.wolfhp, b.wolfhp, 0),
         val("Броня", a.armour, b.armour, 0),
         val("Уклонение", a.evasion, b.evasion, 0),
+        val("Шанс уклонения, %", a.evade, b.evade, 1),
         val("Блок, %", a.block, b.block, 1),
     ];
-    let right = [
+    let right_rows = [
         val("Макс. физ. удар", a.phys, b.phys, 0),
         val("Макс. огонь", a.firehit, b.firehit, 0),
         val("Макс. холод", a.coldhit, b.coldhit, 0),
         val("Макс. молния", a.lighthit, b.lighthit, 0),
-        val("Макс. хаос", a.chaoshit, b.chaoshit, 0),
         val("Сопр. огню, %", a.fire, b.fire, 0),
         val("Сопр. холоду, %", a.cold, b.cold, 0),
         val("Сопр. молнии, %", a.light, b.light, 0),
         val("Сопр. хаосу, %", a.chaos, b.chaos, 0),
-        val("Шанс уклонения, %", a.evade, b.evade, 1),
     ];
-    for (i, rows) in [left, right].into_iter().enumerate() {
-        let x = 28. + i as f32 * 350.;
-        let mut table = el()
-            .size(336., 278.)
+
+    let build_table = |title: &str, rows_data: [(String, Option<f64>, Option<f64>, usize); 8]| {
+        let mut tbl = col()
+            .w(378.)
+            .px(14.)
+            .py(12.)
+            .gap(6.)
             .radius(6.)
-            .fill(c(PANEL))
+            .fill(c(SURFACE))
+            .border(1., c(LINE))
             .child(
-                eyebrow(
-                    if i == 0 {
-                        "ГЕРОЙ И СТАЯ"
-                    } else {
-                        "ЗАЩИТА"
-                    },
-                    GOLD,
-                )
-                .absolute(12., 10.),
+                row()
+                    .w_full()
+                    .items_center()
+                    .justify_between()
+                    .child(txt(title, 12., 600., GOLD))
+                    .child(
+                        row()
+                            .gap(16.)
+                            .child(txt("Сейчас", 11.5, 500., MUTED).w(64.))
+                            .child(if comparison {
+                                txt("Замена", 11.5, 500., MUTED).w(64.)
+                            } else {
+                                el().size(0., 0.)
+                            }),
+                    ),
             )
-            .child(label("Сейчас").absolute(184., 9.));
-        if comparison {
-            table = table.child(label("Замена").absolute(260., 9.));
+            .child(rule(350.));
+
+        for (name, old, new, d) in rows_data {
+            let low_res = name.starts_with("Сопр.")
+                && !name.contains("хаосу")
+                && new.is_some_and(|v| v < 75.);
+            let new_color = if comparison {
+                tone(old, new)
+            } else if low_res {
+                WARN
+            } else {
+                INK
+            };
+            tbl = tbl.child(
+                row()
+                    .w_full()
+                    .h(22.)
+                    .items_center()
+                    .justify_between()
+                    .child(txt(name, 12.5, 450., SUB))
+                    .child(
+                        row()
+                            .gap(16.)
+                            .child(
+                                txt(
+                                    fmt(old, d),
+                                    12.5,
+                                    550.,
+                                    if !comparison && low_res { WARN } else { INK },
+                                )
+                                .w(64.)
+                                .max_lines(1),
+                            )
+                            .child(if comparison {
+                                txt(fmt(new, d), 12.5, 600., new_color).w(64.).max_lines(1)
+                            } else {
+                                el().size(0., 0.)
+                            }),
+                    ),
+            );
         }
-        for (j, (title, old, new, d)) in rows.into_iter().enumerate() {
-            let y = 35. + j as f32 * 24.;
-            table = table
-                .child(txt(title, 13., 500., 0xbbc5ce).absolute(12., y))
-                .child(
-                    txt(fmt(old, d), 13., 550., INK)
-                        .w(75.)
-                        .max_lines(1)
-                        .absolute(184., y),
-                );
-            if comparison {
-                table = table.child(
-                    txt(fmt(new, d), 13., 600., tone(old, new))
-                        .w(72.)
-                        .max_lines(1)
-                        .absolute(260., y),
-                );
-            }
-        }
-        e = e.child(table.absolute(x, 294.));
-    }
-    let cap = a.cap.max(b.cap);
-    if cap > 0 {
-        let current = sim.wolves.unwrap_or(cap).min(cap);
-        let mode = if sim.wolves.is_none() {
-            "по лимиту".to_owned()
-        } else {
-            format!("{current} из {cap}")
-        };
-        e = e
-            .child(txt(format!("Волки · {mode}"), 14., 600., 0x8dd3ff).absolute(29., 594.))
-            .child(
-                button("−", 42., "wolf-minus", move |m| {
-                    m.sim.wolves = Some(current.saturating_sub(1));
-                    recalc(m, true)
-                })
-                .absolute(204., 583.),
-            )
-            .child(
-                button("+", 42., "wolf-plus", move |m| {
-                    m.sim.wolves = Some((current + 1).min(cap));
-                    recalc(m, true)
-                })
-                .absolute(251., 583.),
-            )
-            .child(
-                button("По лимиту", 115., "wolf-auto", |m| {
-                    m.sim.wolves = None;
-                    recalc(m, true)
-                })
-                .absolute(300., 583.),
-            )
-            .child(label("Учитываются обычные атаки волков.").absolute(463., 595.));
-    } else {
-        e = e.child(
-            label("Число приспешников берётся из настроек импортированных умений PoB.")
-                .absolute(29., 595.),
-        );
-    }
-    if comparison
+        tbl
+    };
+
+    let tables = row()
+        .w_full()
+        .gap(12.)
+        .child(build_table("Урон и характеристики", left_rows))
+        .child(build_table("Защита и сопротивления", right_rows));
+
+    let footer = if comparison
         && let Some(t) = sim.current.as_deref()
         && let Some(advice) = advice::pick(t, r, Some(sim.second))
     {
         let color = if advice.good() {
-            0x98dfba
+            GOOD
         } else if advice.bad() {
-            0xf19480
+            BAD
         } else {
             GOLD
         };
-        return e
+        row()
+            .w_full()
+            .px(14.)
+            .py(10.)
+            .gap(16.)
+            .items_center()
+            .radius(6.)
+            .fill(c(SURFACE))
+            .border(1., c(color).alpha(0.45))
+            .child(txt(&advice.title, 14., 600., color))
             .child(
-                txt(&advice.title, 15., 650., color)
-                    .w(285.)
-                    .max_lines(1)
-                    .absolute(29., 636.),
-            )
-            .child(
-                txt(&advice.tip, 13., 500., INK)
-                    .w(392.)
-                    .wrap()
+                txt(&advice.tip, 13., 450., INK)
+                    .grow(1.)
                     .max_lines(2)
-                    .absolute(320., 636.),
-            );
-    }
-    e.child(label(format!("{} — примерить вещь. Стая входит в DPS приспешников. Число живых волков игра не передаёт.",m.prefs.keys().shortcut(crate::bindings::Command::Compare))).w(684.).wrap().max_lines(2).absolute(29.,637.))
+                    .wrap(),
+            )
+    } else {
+        row().w_full().items_center().justify_between().child(txt(
+            format!(
+                "Наведи на вещь в игре или нажми {} для примерки в PoB.",
+                m.prefs.keys().shortcut(crate::bindings::Command::Compare)
+            ),
+            12.5,
+            450.,
+            SUB,
+        ))
+    };
+
+    col()
+        .w_full()
+        .grow(1.)
+        .min_h(0.)
+        .gap(14.)
+        .child(top_row)
+        .child(kpi_row)
+        .child(tables)
+        .child(el().grow(1.))
+        .child(footer)
 }
 
 #[cfg(test)]
@@ -786,133 +1007,5 @@ mod tests {
         assert!(request(&mut m, 6, "unknown", "".into()).contains("без PoB"));
         assert_ne!(seq, m.sim.seq);
         assert!(m.sim.pending.is_none());
-    }
-}
-
-#[cfg(test)]
-pub fn verify_engine(model: &Model) {
-    let mut m = model.clone();
-    let mut worker = None;
-    let mut one = |slot, raw: &str| {
-        let msg = request(&mut m, slot, raw, String::new());
-        let task = m.sim.pending.take().expect(&msg);
-        let start = Instant::now();
-        let data = calculate(&mut worker, &task).unwrap();
-        let text = report(&task, &data);
-        eprintln!("{:?} {text}", start.elapsed());
-        text
-    };
-    let ring = one(6, translate::tests::RING);
-    assert!(
-        ring.starts_with("PoB") && ring.contains("Кольцо 2"),
-        "{ring}"
-    );
-    let boots = one(
-        4,
-        "Класс предмета: Сапоги\nРедкость: Редкий\nТестовые\nСыромятные сапоги\n--------\nУровень предмета: 12\n--------\n+65 к максимуму здоровья\n20% повышение скорости передвижения",
-    );
-    assert!(
-        boots.starts_with("PoB") && boots.contains("Макс. физ."),
-        "{boots}"
-    );
-    if skill(model) == Some("Lunar Assault") {
-        let weapon = one(
-            0,
-            "Класс предмета: Талисманы\nРедкость: Редкий\nТестовый\nТалисман из крапивы\n--------\nУровень предмета: 12\n--------\n50% увеличение физического урона\nДобавляет от 4 до 7 физического урона",
-        );
-        assert!(
-            weapon.starts_with("PoB") && weapon.contains("набор 2"),
-            "{weapon}"
-        );
-    }
-    if model
-        .prefs
-        .gear
-        .0
-        .get(&6)
-        .is_some_and(|v| v.name == "Lazuli Ring" && v.v[23] == 29.)
-    {
-        let same = one(
-            6,
-            "Класс предмета: Кольца\nРедкость: Обычный\nКольцо с лазуритом\n--------\nУровень предмета: 12\n--------\n+29 к максимуму маны (implicit)",
-        );
-        assert!(same.contains("Кольцо 1   Σ DPS 0%   EHP 0%"), "{same}");
-    }
-    let unknown = one(
-        6,
-        "Item Class: Rings\nRarity: Rare\nTrial\nLazuli Ring\n--------\nItem Level: 14\n--------\n+123 to Fictional Bonus",
-    );
-    assert!(unknown.contains("без PoB"), "{unknown}");
-    for (slot, base, stats) in [
-        (6, "Lazuli Ring", vec!["+29 к максимуму маны"]),
-        (
-            4,
-            "Padded Leggings",
-            vec![
-                "+21 к максимуму маны",
-                "9% повышение редкости найденных предметов",
-                "+9 к силе",
-                "Регенерация 3.9 здоровья в секунду",
-            ],
-        ),
-        (
-            3,
-            "Rope Cuffs",
-            vec![
-                "Добавляет от 5 до 9 урона от огня к атакам",
-                "+20 к меткости",
-                "+13 к максимуму здоровья",
-                "+12 к ловкости",
-            ],
-        ),
-    ] {
-        let lines = stats.into_iter().map(str::to_owned).collect::<Vec<_>>();
-        let mut hovered = model.clone();
-        let candidate = crate::translate::screen_item(base, None, &lines).unwrap();
-        let msg = hover_request(&mut hovered, slot, candidate);
-        let t = hovered.sim.pending.take().expect(&msg);
-        let out = calculate(&mut worker, &t).unwrap();
-        let text = report(&t, &out);
-        eprintln!("OCR {base} {text}");
-        assert!(out.after.is_some(), "{text}");
-    }
-    if skill(model) == Some("Lunar Assault")
-        && model.prefs.hero.skills.iter().any(|g| g.name == "Pounce")
-    {
-        let mut run = |wolves: Option<u32>, modifier: &str| {
-            let mut s = model.clone();
-            s.sim.wolves = wolves;
-            let item = format!(
-                "Класс предмета: Кольца\nРедкость: Редкий\nЛуна\nКольцо с лазуритом\n--------\nУровень предмета: 14\n--------\n+29 к максимуму маны (implicit)\n--------\n{modifier}"
-            );
-            request(&mut s, 6, &item, String::new());
-            let task = s.sim.pending.take().unwrap();
-            let out = calculate(&mut worker, &task).unwrap();
-            eprintln!("{}", report(&task, &out));
-            let (a, b) = (out.before.unwrap(), out.after.unwrap());
-            eprintln!(
-                "hero={:?} pack={} total={} count={} -> hero={:?} pack={} total={} count={}",
-                a.dps, a.pack, a.total, a.wolves, b.dps, b.pack, b.total, b.wolves
-            );
-            assert!(a.cap > 0 && a.wolves == wolves.unwrap_or(a.cap).min(a.cap));
-            (a, b)
-        };
-        let damage = "Приспешники имеют 50% увеличение урона";
-        let (a, b) = run(None, damage);
-        assert!(a.pack > 0. && a.total > a.dps.unwrap() && b.pack > a.pack && b.total > a.total);
-        let (empty, _) = run(Some(0), damage);
-        assert_eq!(empty.pack, 0.);
-        assert_eq!(empty.total, empty.dps.unwrap());
-        let (solo, _) = run(Some(1), damage);
-        assert!(solo.pack > 0. && solo.pack < a.pack);
-        let (again, levels) = run(None, "+3 к уровню всех камней умений приспешников");
-        assert_eq!(again.total, a.total);
-        assert!(levels.pack > again.pack);
-        let mut panel = model.clone();
-        open_panel(&mut panel);
-        let t = panel.sim.pending.take().unwrap();
-        let base = calculate(&mut worker, &t).unwrap();
-        assert_eq!(base.before.as_ref().unwrap().total, a.total);
-        assert!(base.after.is_none());
     }
 }

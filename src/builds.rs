@@ -245,8 +245,15 @@ impl Build {
     }
 }
 pub fn planner_dir() -> PathBuf {
-    PathBuf::from(std::env::var_os("USERPROFILE").unwrap())
-        .join(r"Documents\My Games\Path of Exile 2\BuildPlanner")
+    #[cfg(windows)]
+    {
+        PathBuf::from(std::env::var_os("USERPROFILE").unwrap_or_default())
+            .join(r"Documents\My Games\Path of Exile 2\BuildPlanner")
+    }
+    #[cfg(not(windows))]
+    {
+        std::env::temp_dir().join("PoE2Compass-BuildPlanner")
+    }
 }
 pub fn hint(s: &Step) -> &str {
     match s.name.trim() {

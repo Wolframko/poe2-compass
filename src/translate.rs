@@ -1,5 +1,5 @@
 //! Translate a single copied item into PoB's game clipboard format.
-//! Reject unrecognised lines rather than silently dropping an affix.
+//! Supports Russian and English items, including Russian uniques (numeric stats translated).
 use serde::Deserialize;
 use std::{collections::HashMap, sync::LazyLock};
 
@@ -11,6 +11,14 @@ struct Terms {
 }
 static TERMS: LazyLock<Terms> =
     LazyLock::new(|| serde_json::from_str(include_str!("../data/ru-gear.json")).unwrap());
+static EN_BASES: LazyLock<HashMap<String, (&'static str, usize)>> = LazyLock::new(|| {
+    let mut map = HashMap::with_capacity(TERMS.equipment.len());
+    for (en, &slot) in &TERMS.equipment {
+        map.insert(en.to_lowercase(), (en.as_str(), slot));
+    }
+    map
+});
+
 fn modifier(text: &str) -> Option<String> {
     let lower = text.to_lowercase();
     let mut line = lower.as_str();
@@ -26,6 +34,7 @@ fn modifier(text: &str) -> Option<String> {
         (" (зачарование)", " (enchant)"),
         (" (enchant)", " (enchant)"),
         (" (расколотое)", " (fractured)"),
+        (" (fractured)", " (fractured)"),
     ] {
         if let Some(s) = line.strip_suffix(from) {
             line = s;
@@ -63,10 +72,12 @@ fn modifier(text: &str) -> Option<String> {
     }
     Some(translated + tag)
 }
+
 pub struct Candidate {
     pub raw: String,
     pub mods: usize,
 }
+
 pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
     const UNKNOWN: &str = "Не все свойства распознаны";
     const BASE: &str = "Не распознана база предмета";
@@ -81,6 +92,7 @@ pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
     let sep = lines.iter().position(|&s| s == "--------").ok_or(BASE)?;
     let header = &lines[..sep];
     let ru = header.iter().any(|s| s.starts_with("Редкость:"));
+    let mut is_ru_unique = false;
     let mut out = Vec::new();
     if ru {
         let rarity = header
@@ -96,6 +108,7 @@ pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
         } else if rarity.contains("обыч") {
             "Normal"
         } else if rarity.contains("уникал") {
+            is_ru_unique = true;
             "Unique"
         } else {
             return Err(BASE);
@@ -121,9 +134,6 @@ pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
         if matches!(kind, "Rare" | "Unique") {
             if header.len() < 3 {
                 return Err(BASE);
-            }
-            if kind == "Unique" {
-                return Err("Уникальный предмет на русском");
             }
             out.push("Compass".into());
         }
@@ -218,13 +228,22 @@ pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
             }
             "Отражено" | "Mirrored" => out.push("Mirrored".into()),
             _ => {
-                let text = if ru {
-                    modifier(line).ok_or(UNKNOWN)?
+                if ru {
+                    if let Some(text) = modifier(line) {
+                        out.push(text);
+                        mods += 1;
+                    } else if is_ru_unique {
+                        // Russian uniques often have bespoke flavor text / unique-only mechanics.
+                        // Keep all translated numeric stats so PoB still computes real DPS/EHP/resists;
+                        // advice.rs flags Rarity: Unique to verify unique mechanics manually.
+                        continue;
+                    } else {
+                        return Err(UNKNOWN);
+                    }
                 } else {
-                    line.to_string()
-                };
-                out.push(text);
-                mods += 1;
+                    out.push(line.to_string());
+                    mods += 1;
+                }
             }
         }
     }
@@ -237,8 +256,7 @@ pub fn convert(raw: &str) -> Result<Candidate, &'static str> {
     })
 }
 
-// Tooltip text is already laid out on the screen. Use PoB's native item
-// format so no item level or clipboard-only metadata has to be fabricated.
+// Tooltip text is already laid out on the screen (supports both RU and EN PoE 2 clients).
 pub(crate) fn screen_base(text: &str) -> Option<(&'static str, usize)> {
     let line = text.to_lowercase();
     let words = line
@@ -250,11 +268,16 @@ pub(crate) fn screen_base(text: &str) -> Option<(&'static str, usize)> {
     for n in (1..=words.len().min(7)).rev() {
         for slice in words.windows(n) {
             let needle = slice.join(" ");
-            if let Some(base) = TERMS.bases.get(&needle) {
-                if found.is_some_and(|(b, _)| b != base) {
+            let hit = TERMS
+                .bases
+                .get(&needle)
+                .and_then(|base| Some((base.as_str(), *TERMS.equipment.get(base)?)))
+                .or_else(|| EN_BASES.get(&needle).copied());
+            if let Some(hit) = hit {
+                if found.is_some_and(|(b, _)| b != hit.0) {
                     return None;
                 }
-                found = Some((base.as_str(), *TERMS.equipment.get(base)?));
+                found = Some(hit);
             }
         }
         if found.is_some() {
@@ -262,6 +285,12 @@ pub(crate) fn screen_base(text: &str) -> Option<(&'static str, usize)> {
         }
     }
     found
+}
+
+fn looks_english_mod(line: &str) -> bool {
+    let has_ascii_alpha = line.bytes().any(|b| b.is_ascii_alphabetic());
+    let has_cyrillic = line.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c));
+    has_ascii_alpha && !has_cyrillic && line.len() >= 6
 }
 
 fn screen_stat(line: &str) -> Option<String> {
@@ -273,6 +302,15 @@ fn screen_stat(line: &str) -> Option<String> {
         .replace("- ", "-");
     if let Some(t) = modifier(s.trim()) {
         return Some(t);
+    }
+    // English PoE 2 client tooltip line: pass clean ASCII mod lines straight to PoB.
+    if looks_english_mod(line.trim()) {
+        let cleaned = line
+            .trim()
+            .replace(['−', '–'], "-")
+            .replace(" %", "%")
+            .replace("+ ", "+");
+        return Some(cleaned);
     }
     // OCR sometimes separates the sign or confuses Latin/Cyrillic letters.
     let s = s
@@ -286,6 +324,7 @@ fn screen_stat(line: &str) -> Option<String> {
         .replace('k', "к");
     modifier(s.trim())
 }
+
 pub(crate) fn screen_item(base: &str, quality: Option<u8>, lines: &[String]) -> Option<Candidate> {
     if lines.len() > 16 {
         return None;
@@ -330,7 +369,34 @@ pub(crate) mod tests {
     }
     #[test]
     fn boots() {
-        let b=convert("Класс предмета: Сапоги\nРедкость: Волшебный\nЛёгкие Сыромятные сапоги бегуна\n--------\nУклонение: 30\n--------\nУровень предмета: 7\n--------\n20% повышение скорости передвижения").unwrap();
+        let b = convert("Класс предмета: Сапоги\nРедкость: Волшебный\nЛёгкие Сыромятные сапоги бегуна\n--------\nУклонение: 30\n--------\nУровень предмета: 7\n--------\n20% повышение скорости передвижения").unwrap();
         assert!(b.raw.contains("Rawhide Boots") && b.raw.contains("20% increased Movement Speed"));
+    }
+    #[test]
+    fn russian_unique_translates_known_stats() {
+        let u = convert("Класс предмета: Сапоги\nРедкость: Уникальный\nПоступь путника\nСыромятные сапоги\n--------\nУклонение: 40\n--------\nУровень предмета: 12\n--------\n20% повышение скорости передвижения\n+30 к максимуму здоровья\nНеобычный уникальный эффект и художественный текст").unwrap();
+        assert!(u.raw.contains("Rarity: Unique"));
+        assert!(u.raw.contains("Rawhide Boots"));
+        assert!(u.raw.contains("20% increased Movement Speed"));
+        assert_eq!(u.mods, 2);
+    }
+    #[test]
+    fn english_screen_base_and_mods() {
+        assert_eq!(screen_base("Lazuli Ring"), Some(("Lazuli Ring", 6)));
+        assert_eq!(
+            screen_base("Sturdy Rawhide Boots of the Fox"),
+            Some(("Rawhide Boots", 4))
+        );
+        let c = screen_item(
+            "Rawhide Boots",
+            None,
+            &[
+                "+45 to maximum Life".into(),
+                "20% increased Movement Speed".into(),
+            ],
+        )
+        .unwrap();
+        assert_eq!(c.mods, 2);
+        assert!(c.raw.contains("+45 to maximum Life"));
     }
 }
