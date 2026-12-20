@@ -178,26 +178,30 @@ pub fn detect_ascendancy(raw_asc: &str, title: &str, url: &str) -> String {
         "Druid1" => "Oracle",
         "Druid2" => "Shaman",
         "Ranger1" => "Deadeye",
-        "Ranger2" => "Pathfinder",
+        "Ranger3" => "Pathfinder",
         "Shadow1" => "Assassin",
         "Shadow2" => "Infiltrator",
         "Duelist1" => "Master at Arms",
+        "Duelist2" => "Knight",
         "Witch1" => "Infernalist",
         "Witch2" => "Blood Mage",
         "Witch3" => "Lich",
-        "Mercenary1" => "Witchhunter",
-        "Mercenary2" => "Tactician",
+        "Witch3b" => "Abyssal Lich",
+        "Mercenary1" => "Tactician",
+        "Mercenary2" => "Witchhunter",
         "Mercenary3" => "Gemling Legionnaire",
         "Warrior1" => "Titan",
         "Warrior2" => "Warbringer",
         "Warrior3" => "Smith of Kitava",
-        "Monk1" => "Invoker",
-        "Monk2" => "Acolyte of Chayula",
+        "Monk1" => "Martial Artist",
+        "Monk2" => "Invoker",
+        "Monk3" => "Acolyte of Chayula",
         "Sorceress1" => "Stormweaver",
         "Sorceress2" => "Chronomancer",
+        "Sorceress3" => "Disciple of Varashta",
         "Huntress1" => "Amazon",
-        "Huntress2" => "Ritualist",
-        "Huntress3" => "Spirit Walker",
+        "Huntress2" => "Spirit Walker",
+        "Huntress3" => "Ritualist",
         other if !other.is_empty() => other,
         _ => "",
     };
@@ -579,6 +583,28 @@ mod tests {
                 {"inventory_id": "Weapon1", "additional_text": "Talisman with cold & physical damage"}
             ]
         }))
+    }
+
+    #[test]
+    fn planner_ascendancies_match_pob_1_0() {
+        // PoB 2 v0.27.0, TreeData/1_0/tree.json, classes[].ascendancies[].internalId.
+        for (id, name) in [
+            ("Huntress2", "Spirit Walker"),
+            ("Huntress3", "Ritualist"),
+            ("Monk1", "Martial Artist"),
+            ("Monk2", "Invoker"),
+            ("Monk3", "Acolyte of Chayula"),
+            ("Mercenary1", "Tactician"),
+            ("Mercenary2", "Witchhunter"),
+            ("Duelist2", "Knight"),
+            ("Ranger3", "Pathfinder"),
+            ("Witch3b", "Abyssal Lich"),
+            ("Sorceress3", "Disciple of Varashta"),
+        ] {
+            let g = SavedGuide::from_plans(vec![fake_plan("Starter", 5, id)], None).unwrap();
+            assert_eq!(g.ascendancy, name);
+            assert_eq!(g.plan().ascendancy(), id);
+        }
     }
 
     #[test]
