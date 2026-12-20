@@ -318,7 +318,9 @@ fn rail(m: &Model) -> El {
         let chosen =
             m.screen == Screen::Build && m.prefs.active_guide.as_deref() == Some(g.id.as_str());
         let id = g.id.clone();
-        let meta = if g.stages.len() > 1 {
+        let meta = if g.is_bundled() {
+            format!("Копейщица · {}", g.current().label)
+        } else if g.stages.len() > 1 {
             if g.ascendancy.is_empty() {
                 g.current().label.clone()
             } else {
@@ -636,6 +638,14 @@ fn saved_tree_tab(m: &Model, g: &library::SavedGuide) -> El {
         .flatten();
 
     let mut content = col().w_full().grow(1.).min_h(0.).gap(14.);
+    if g.is_bundled() {
+        content = content.child(
+            txt(g.plan().description(), 13., 500., GOLD)
+                .w(760.)
+                .wrap()
+                .max_lines(3),
+        );
+    }
 
     if let Some(rec_idx) = rec {
         let rec_label = &g.stages[rec_idx].label;
@@ -678,7 +688,7 @@ fn saved_tree_tab(m: &Model, g: &library::SavedGuide) -> El {
         let active = idx == g.active_stage;
         let installed = g.installed_stage == Some(idx);
         let skills_count = st.plan.skill_groups().len();
-        let meta = format!("{} пассивок · {} умений", st.plan.nodes(), skills_count);
+        let meta = format!("Пассивные навыки: {} · Умения: {}", st.plan.nodes(), skills_count);
         let card = action(
             row()
                 .w_full()
@@ -916,7 +926,7 @@ fn build_screen(m: &Model) -> El {
 
     // Header actions
     let mut header_actions = row().gap(8.).items_center();
-    if let Some(g) = saved {
+    if let Some(g) = saved.filter(|g| !g.is_bundled()) {
         let confirming = m.confirm_delete.as_deref() == Some(g.id.as_str());
         header_actions = header_actions.child(ghost_button(
             if confirming {

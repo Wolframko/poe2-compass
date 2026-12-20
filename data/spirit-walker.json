@@ -1,0 +1,260 @@
+{
+  "stages": [
+    {
+      "label": "Старт",
+      "note": "Начни с арбалета. Замораживай группы ледяными болтами и разбивай осколочными снарядами. Во Фрейторне забери награду за Короля в туманах.",
+      "add": [
+        "projectiles15",
+        "projectiles22",
+        "projectiles8",
+        "projectiles14",
+        "ranger_huntress_notable2"
+      ],
+      "skills": "crossbow",
+      "gear": "crossbow"
+    },
+    {
+      "label": "Медведь",
+      "note": "После первого испытания выбери Ходящую среди духов и Дикого защитника. Сохрани оружие для прокачки, пока компаньон не начнёт уверенно убивать.",
+      "add": [
+        "dexterity15",
+        "dexterity18",
+        "dexterity19",
+        "dexterity20",
+        "attributes29",
+        "dexterity34",
+        "attributes36",
+        "dexterity85_",
+        "dexterity57",
+        "attributes74",
+        "companions30",
+        "companions31_",
+        "companions32",
+        "companions8",
+        "companions41",
+        "companions65",
+        "companions64",
+        "companions51",
+        "companions57__",
+        "companions55"
+      ],
+      "skills": "hybrid",
+      "gear": "hybrid"
+    },
+    {
+      "label": "Приручение",
+      "note": "После Естественного порядка можно приручить уникального зверя. Следи за запасом духа и числом активных компаньонов.",
+      "add": [
+        "dexterity12_",
+        "dexterity54",
+        "dexterity55",
+        "dexterity52",
+        "companions67",
+        "companions63",
+        "companions62__",
+        "companions52",
+        "dexterity51",
+        "passive_keystone_two_companions",
+        "companions27",
+        "companions12",
+        "companions5",
+        "companions25",
+        "companions6"
+      ],
+      "skills": "companion",
+      "gear": "hybrid"
+    },
+    {
+      "label": "Защита",
+      "note": "Защита через уклонение и энергетический щит. Проверь сопротивления после каждой замены.",
+      "add": [
+        "dexterity14",
+        "dexterity87",
+        "dexterity8",
+        "dexterity3",
+        "shadow_monk_notable2",
+        "evasion_and_energy_shield27",
+        "evasion_and_energy_shield35_",
+        "dexterity4_",
+        "dexterity5",
+        "dexterity6",
+        "evasion_and_energy_shield17",
+        "evasion_and_energy_shield15",
+        "evasion_and_energy_shield16",
+        "evasion_and_energy_shield10",
+        "evasion_and_energy_shield9_",
+        "evasion_and_energy_shield14"
+      ],
+      "skills": "companion",
+      "gear": "defence"
+    },
+    {
+      "label": "Карты",
+      "note": "На картах проверь урон компаньонов и свою защиту. Сравни предметы через PoB.",
+      "add": [
+        "dexterity86",
+        "dexterity61",
+        "attributes73",
+        "dexterity63",
+        "attributes43",
+        "dexterity64",
+        "duelist_minions3_",
+        "duelist_minions7",
+        "duelist_minions5_",
+        "companions21",
+        "duelist_minions9",
+        "dexterity82_",
+        "dexterity81",
+        "companions60",
+        "companions61",
+        "companions66",
+        "attributes19",
+        "attributes20-",
+        "attributes37",
+        "companions58",
+        "companions69",
+        "companions54",
+        "azmerianimals47",
+        "azmerianimals43",
+        "azmerianimals44",
+        "azmerianimals48",
+        "jewel_slot1966"
+      ],
+      "skills": "companion",
+      "gear": "defence"
+    },
+    {
+      "label": "Финал",
+      "note": "Последние узлы пути усиливают компаньонов. Проверь требования к умениям и оставшийся дух.",
+      "add": [
+        "attributes10",
+        "companions10",
+        "companions14",
+        "companions16",
+        "companions17",
+        "companions7",
+        "jewel_slot1964",
+        "companions1_",
+        "companions15",
+        "companions2",
+        "dexterity75",
+        "dexterity76",
+        "duelist_minions1",
+        "duelist_minions2",
+        "duelist_minions10",
+        "companions34",
+        "companions4"
+      ],
+      "skills": "companion",
+      "gear": "defence"
+    }
+  ],
+  "skills": {
+    "crossbow": [
+      {
+        "id": "Metadata/Items/Gems/SkillGemPermafrostBolts",
+        "additional_text": "Заморозка группы"
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemFragmentationRounds",
+        "additional_text": "По замороженным целям"
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemExplosiveGrenade",
+        "additional_text": "Против сильных противников"
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "Metadata/Items/Gems/SkillGemTameBeast",
+        "additional_text": "На 22-м уровне при 41 ловкости используй камень 7-го уровня. Ослабь редкого зверя и добей его под действием огоньков."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemPermafrostBolts",
+        "additional_text": "Заморозка группы"
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemFragmentationRounds",
+        "additional_text": "По замороженным целям"
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemExplosiveGrenade",
+        "additional_text": "Против сильных противников"
+      }
+    ],
+    "companion": [
+      {
+        "id": "Metadata/Items/Gems/SkillGemTameBeast",
+        "additional_text": "На 22-м уровне при 41 ловкости используй камень 7-го уровня. Ослабь редкого зверя и добей его под действием огоньков."
+      }
+    ]
+  },
+  "gear": {
+    "crossbow": [
+      {
+        "inventory_id": "Weapon1",
+        "additional_text": "Арбалет с физическим уроном"
+      },
+      {
+        "inventory_id": "BodyArmour1",
+        "additional_text": "Здоровье, уклонение и сопротивления"
+      },
+      {
+        "inventory_id": "Boots1",
+        "additional_text": "Скорость бега, здоровье и сопротивления"
+      },
+      {
+        "inventory_id": "Ring1",
+        "additional_text": "Недостающие сопротивления"
+      },
+      {
+        "inventory_id": "Amulet1",
+        "additional_text": "Атрибуты для камней и дух"
+      }
+    ],
+    "hybrid": [
+      {
+        "inventory_id": "Weapon1",
+        "additional_text": "Для призыва сравни скипетр с духом и уровнями умений приспешников."
+      },
+      {
+        "inventory_id": "BodyArmour1",
+        "additional_text": "Здоровье, уклонение и сопротивления"
+      },
+      {
+        "inventory_id": "Boots1",
+        "additional_text": "Скорость бега, здоровье и сопротивления"
+      },
+      {
+        "inventory_id": "Ring1",
+        "additional_text": "Недостающие сопротивления"
+      },
+      {
+        "inventory_id": "Amulet1",
+        "additional_text": "Атрибуты для камней и дух"
+      }
+    ],
+    "defence": [
+      {
+        "inventory_id": "Weapon1",
+        "additional_text": "Для призыва сравни скипетр с духом и уровнями умений приспешников."
+      },
+      {
+        "inventory_id": "BodyArmour1",
+        "additional_text": "Уклонение и энергетический щит"
+      },
+      {
+        "inventory_id": "Boots1",
+        "additional_text": "Скорость бега, здоровье и сопротивления"
+      },
+      {
+        "inventory_id": "Ring1",
+        "additional_text": "Недостающие сопротивления"
+      },
+      {
+        "inventory_id": "Amulet1",
+        "additional_text": "Атрибуты для камней и дух"
+      }
+    ]
+  }
+}

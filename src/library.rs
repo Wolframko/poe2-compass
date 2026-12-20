@@ -248,6 +248,10 @@ fn stable_id(title: &str, source_url: &str) -> String {
 }
 
 impl SavedGuide {
+    pub fn is_bundled(&self) -> bool {
+        self.id == SPIRIT_ID
+    }
+
     pub fn from_plans(plans: Vec<import::Plan>, source_url: Option<&str>) -> Option<Self> {
         if plans.is_empty() {
             return None;
@@ -372,7 +376,8 @@ impl SavedGuide {
     }
 
     pub fn recommended_stage(&self, hero_level: u8) -> Option<usize> {
-        if self.stages.len() <= 1 || hero_level == 0 {
+        // The companion route advances by allocated passives and trials, not level.
+        if self.is_bundled() || self.stages.len() <= 1 || hero_level == 0 {
             return None;
         }
         let target = if hero_level < 17 {
@@ -402,7 +407,59 @@ impl SavedGuide {
     }
 }
 
+pub const SPIRIT_ID: &str = "starter-spirit-walker";
+// poe2.wolframko.dev/spirit/ uses numeric node hashes. The embedded route
+// stores the matching PoB 2 v0.27.0 string IDs required by the game planner.
+fn spirit_walker() -> SavedGuide {
+    use serde_json::{Value, json};
+    let data: Value = serde_json::from_str(include_str!("../data/spirit-walker.json")).unwrap();
+    let mut passives = Vec::new();
+    let mut stages = Vec::new();
+    for row in data["stages"].as_array().unwrap() {
+        let label = row["label"].as_str().unwrap();
+        for id in row["add"].as_array().unwrap() {
+            let note = format!("{} · Шаг {}", label, passives.len() + 1);
+            passives.push(json!({"id": id, "additional_text": note}));
+        }
+        let plan = import::Plan(json!({
+            "name": format!("{label} - Spirit Walker"),
+            "description": row["note"],
+            "author": "Compass",
+            "ascendancy": "Huntress2",
+            "passives": passives,
+            "skills": data["skills"][row["skills"].as_str().unwrap()],
+            "inventory_slots": data["gear"][row["gear"].as_str().unwrap()]
+        }));
+        stages.push(StageEntry {
+            label: label.to_string(),
+            plan,
+        });
+    }
+    SavedGuide {
+        id: SPIRIT_ID.into(),
+        title: "Spirit Walker".into(),
+        author: "Копейщица · Компаньоны".into(),
+        ascendancy: "Spirit Walker".into(),
+        source_url: "https://poe2.wolframko.dev/spirit/".into(),
+        stages,
+        active_stage: 0,
+        installed_stage: None,
+        added_at: 0,
+    }
+}
+
 impl Library {
+    pub fn add_starters(&mut self) {
+        let mut guide = spirit_walker();
+        if let Some(old) = self.get_mut(SPIRIT_ID) {
+            guide.active_stage = old.active_stage.min(guide.stages.len() - 1);
+            guide.installed_stage = old.installed_stage.filter(|&i| i < guide.stages.len());
+            *old = guide;
+        } else {
+            self.guides.push(guide);
+        }
+    }
+
     pub fn path() -> PathBuf {
         web::folder().join("library.json")
     }
@@ -475,6 +532,9 @@ impl Library {
     }
 
     pub fn remove(&mut self, id: &str) -> bool {
+        if id == SPIRIT_ID {
+            return false;
+        }
         let before = self.guides.len();
         self.guides.retain(|g| g.id != id);
         if self.guides.len() != before {
@@ -583,6 +643,37 @@ mod tests {
                 {"inventory_id": "Weapon1", "additional_text": "Talisman with cold & physical damage"}
             ]
         }))
+    }
+
+    #[test]
+    fn bundled_companion_route_preserves_selected_stage_and_imports() {
+        let mut lib = Library::default();
+        let other = SavedGuide::from_plans(vec![fake_plan("Other", 2, "Monk1")], None).unwrap();
+        lib.guides.push(other.clone());
+        lib.add_starters();
+        lib.get_mut(SPIRIT_ID).unwrap().active_stage = 2;
+        lib.add_starters();
+        assert_eq!(lib.guides.len(), 2);
+        assert_eq!(lib.guides[0], other);
+        assert!(!lib.remove(SPIRIT_ID));
+        let guide = lib.get(SPIRIT_ID).unwrap();
+        assert_eq!(guide.active_stage, 2);
+        assert_eq!(guide.stages.len(), 6);
+        let mut prev = Vec::new();
+        for (stage, count) in guide.stages.iter().zip([5, 25, 40, 56, 83, 100]) {
+            let ids = stage.plan.passive_ids();
+            assert_eq!(ids.len(), count);
+            assert!(ids.starts_with(&prev));
+            assert_eq!(stage.plan.ascendancy(), "Huntress2");
+            assert!(!stage.plan.skills().is_empty());
+            assert!(!stage.plan.slots("Weapon1").is_empty());
+            let bytes = serde_json::to_vec(&stage.plan).unwrap();
+            assert_eq!(
+                import_bytes(&bytes, None).unwrap().ascendancy,
+                "Spirit Walker"
+            );
+            prev = ids;
+        }
     }
 
     #[test]

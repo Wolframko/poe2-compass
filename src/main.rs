@@ -732,6 +732,12 @@ fn spec(title: &'static str, size: (f32, f32)) -> AppSpec<State> {
                 sh.model.set_screen(Screen::Build);
                 s.view = sh.model.clone();
             }),
+            ("spirit", |s| {
+                let mut sh = s.shared.lock().unwrap();
+                sh.model.library.add_starters();
+                sh.model.select_saved_guide(library::SPIRIT_ID.into());
+                s.view = sh.model.clone();
+            }),
             ("guide_saved", |s| {
                 let mut sh = s.shared.lock().unwrap();
                 let g = demo_saved_guide();
@@ -927,6 +933,7 @@ fn main() {
                         m.prefs.online = false;
                     }
                 }
+                m.library.add_starters();
                 if let Some(id) = &m.prefs.active_guide
                     && m.library.get(id).is_none()
                 {
